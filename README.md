@@ -12,6 +12,7 @@ Live: https://mmbalbuenajr-hue.github.io/Portfolio/
 | AERIS ONE | https://mmbalbuenajr-hue.github.io/Portfolio/Aeris/ |
 | THAIKO · Thai street kitchen | https://mmbalbuenajr-hue.github.io/Portfolio/Thaiko/ |
 | Blendy · Real fruit smoothies | https://mmbalbuenajr-hue.github.io/Portfolio/Blendy/ |
+| Lumen Model Management | https://mmbalbuenajr-hue.github.io/Portfolio/Lumen/ |
 
 ## Adding a project
 
