@@ -13,6 +13,7 @@ Live: https://mmbalbuenajr-hue.github.io/Portfolio/
 | THAIKO · Thai street kitchen | https://mmbalbuenajr-hue.github.io/Portfolio/Thaiko/ |
 | Blendy · Real fruit smoothies | https://mmbalbuenajr-hue.github.io/Portfolio/Blendy/ |
 | Lumen Model Management | https://mmbalbuenajr-hue.github.io/Portfolio/Lumen/ |
+| Oriel Ward · Lumen House | https://mmbalbuenajr-hue.github.io/Portfolio/OrielWard/ |
 
 ## Adding a project
 
