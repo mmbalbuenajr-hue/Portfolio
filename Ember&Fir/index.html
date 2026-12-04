@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en" class="js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deepwood Forest House</title>
+<meta name="description" content="Deepwood: a cedar, concrete and glass house in an old fir forest. Scroll to walk through it, room by room.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/*
+  VOICE   quiet, unhurried, a little poetic; lowercase nav like a whisper
+  IDEA    a printed property brochure laid over the film: one huge name, a few glass labels pinned to the house
+  PICTURE the scroll film of the house, edge to edge; glass cards with thumbnails tied to points on it
+  COLOUR  the film's own wood and fir; white type, smoked glass, one warm off-white pill
+  TYPE    Inter Tight: 600 for the name, 500 for headings, 400 for text; tight tracking throughout
+*/
+:root{
+  color-scheme:dark;
+  --ink:#fff; --ink-2:rgba(255,255,255,.8); --ink-3:rgba(255,255,255,.62);
+  --light:#f3f1ec; --dark:#121212;
+  --glass:linear-gradient(140deg,rgba(32,31,30,.5),rgba(32,31,30,.2));
+  --glass-strong:linear-gradient(140deg,rgba(26,25,24,.66),rgba(26,25,24,.36));
+  --line:rgba(255,255,255,.16);
+  --m:clamp(18px,2.6vw,44px); --r:22px; --stem:56px;
+  --font:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --ease:cubic-bezier(.23,1,.32,1);
+}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{background:#0e0e0d;-webkit-text-size-adjust:100%}
+body{margin:0;background:#0e0e0d;color:var(--ink);font:400 16px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:999px}
+
+/* glass */
+.glass{background:var(--glass);border:1px solid var(--line);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 40px rgba(0,0,0,.18)}
+
+/* deck: one pinned screen, the scroll drives the film */
+.deck{position:relative}
+.deck[data-mode=scroll]{height:calc((1 + var(--beats,8)) * 100svh)}
+.deck[data-mode=scroll] .deck__view{height:100svh;position:sticky;top:0;overflow:hidden}
+
+/* hero */
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;isolation:isolate;background:#0e0e0d}
+.deck[data-mode=scroll] .hero{min-height:0}
+.hero__media{position:absolute;inset:0;z-index:0}
+.hero__still,.hero__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.hero__video{opacity:0;transition:opacity .4s}
+.hero__video[data-on]{opacity:1}
+.shade{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(80% 70% at 0% 0%,rgba(0,0,0,.34),rgba(0,0,0,0) 62%),
+    linear-gradient(0deg,rgba(0,0,0,.46),rgba(0,0,0,0) 40%),
+    linear-gradient(180deg,rgba(0,0,0,.22),rgba(0,0,0,0) 22%)}
+
+/* the name */
+.title{position:absolute;z-index:2;left:calc(var(--m) - .04em);top:calc(var(--m) + 78px);margin:0;pointer-events:none;
+  font:600 clamp(64px,10.4vw,220px)/.84 var(--font);letter-spacing:-.06em;color:#fff}
+.title__line{display:block;overflow:hidden;white-space:nowrap;padding:0 .08em .07em 0;margin-bottom:-.07em}
+.title__line>span{display:block;will-change:transform}
+.js .title__line>span{transform:translateY(105%)}
+
+/* nav */
+.nav{position:absolute;z-index:6;top:var(--m);left:var(--m);right:var(--m);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:8px;color:#fff;flex:none}
+.brand__logo{width:28px;height:28px;flex:none}
+.brand__name{font:600 21px/1 var(--font);letter-spacing:-.04em;white-space:nowrap}
+.pill--room.is-here{background:rgba(255,255,255,.28);border-color:rgba(255,255,255,.4)}
+
+/* booking panel: glass, under the nav on the right */
+.book{position:fixed;z-index:20;top:calc(var(--m) + 58px);right:var(--m);width:min(380px,calc(100% - 2 * var(--m)));padding:22px 22px 18px;border-radius:var(--r);
+  background:var(--glass-strong);transform-origin:90% 0;animation:bookin .35s var(--ease)}
+@keyframes bookin{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+.book[hidden]{display:none}
+.book__close{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;display:grid;place-items:center}
+.book__close:hover{background:rgba(255,255,255,.2)}
+.book__close svg{width:18px;height:18px}
+.book__title{font:500 28px/1 var(--font);letter-spacing:-.04em;margin:4px 0 10px}
+.book__lead{font-size:15px;line-height:1.45;color:var(--ink-2);margin-bottom:18px;max-width:30ch}
+.book__row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.book__field{display:flex;flex-direction:column;gap:6px;font:500 13px/1 var(--font);letter-spacing:.01em;color:var(--ink-3)}
+.book__field input{height:46px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font:500 16px/1 var(--font);color-scheme:dark;width:100%}
+.book__field input:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.book__guests{flex-direction:row;align-items:center;justify-content:space-between;margin:14px 0 4px}
+.book__guests>span{font-size:15px;color:var(--ink-2)}
+.book__stepper{display:flex;align-items:center;gap:6px}
+.book__stepper button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font:500 20px/1 var(--font);cursor:pointer}
+.book__stepper button:hover{background:rgba(255,255,255,.18)}
+.book__stepper button:disabled{opacity:.35;cursor:default}
+.book__stepper output{min-width:28px;text-align:center;font:500 19px/1 var(--font);font-variant-numeric:tabular-nums;color:#fff}
+.book__sum{font:500 16px/1.4 var(--font);letter-spacing:-.01em;margin:14px 0 16px;padding-top:14px;border-top:1px solid var(--line)}
+.book__sum.is-bad{color:#ffb4a0}
+.book__actions{display:flex;flex-wrap:wrap;gap:8px}
+.book__actions .pill{height:46px;font-size:16px}
+.book__copy,.book__send{border:0;cursor:pointer}
+.book__send:disabled{opacity:.5;cursor:default}
+.book{max-height:calc(100svh - var(--m) - 58px - var(--m));overflow:auto;overscroll-behavior:contain}
+.book__row--you{margin:16px 0 0}
+.book__field input[aria-invalid=true]{border-color:#ffb4a0}
+.book__draft{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.book__draft[hidden]{display:none}
+.book__draft .pill{height:42px;font-size:15px;color:#fff}
+.book__note{font-size:13.5px;color:var(--ink-3);margin-top:12px}
+.book__note b{color:#fff;font-weight:500}
+.nav__list{display:flex;align-items:center;gap:10px;margin-left:auto}
+.pill{display:inline-flex;align-items:center;height:46px;padding:0 22px;border-radius:999px;font:500 17px/1 var(--font);letter-spacing:-.02em;white-space:nowrap;
+  transition:background-color .25s var(--ease),transform .16s var(--ease),color .25s var(--ease)}
+.pill.glass:hover{background:rgba(255,255,255,.22)}
+.pill:active{transform:scale(.97)}
+.pill--light{background:var(--light);color:#121212;border:1px solid transparent;padding:0 28px}
+.pill--light:hover{background:#fff}
+
+/* the quiet paragraph, lower left */
+.hero__ui{position:absolute;inset:0;z-index:3;pointer-events:none}
+.intro{position:absolute;left:var(--m);bottom:var(--m);width:min(400px,34vw);pointer-events:auto}
+.intro__head{font:500 clamp(24px,2.3vw,40px)/1.04 var(--font);letter-spacing:-.04em;text-wrap:balance;margin-bottom:22px}
+.intro__foot{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.intro__body{max-width:300px;color:var(--ink-2);font-size:16.5px;line-height:1.42;letter-spacing:-.01em;text-indent:2.1em}
+.intro__tag{font-style:italic;font-size:16.5px;color:var(--ink-2);white-space:nowrap}
+
+/* callouts: a dot on the house, a stem, a glass card */
+.callout{position:absolute;left:var(--x);top:var(--y);width:0;height:0;pointer-events:auto}
+.callout__dot{position:absolute;left:-8px;top:-8px;width:16px;height:16px;padding:0;border:0;border-radius:50%;background:#fff;cursor:pointer;pointer-events:auto;
+  -webkit-appearance:none;appearance:none;box-shadow:0 0 0 6px rgba(255,255,255,.2),0 2px 10px rgba(0,0,0,.3);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.callout__dot::before{content:"";position:absolute;inset:-14px;border-radius:50%}   /* a 44px target */
+/* the pulse: a soft ring that swells and fades, so the dot reads as something to press */
+.callout__dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.7);pointer-events:none;animation:dotpulse 2.2s cubic-bezier(.2,.6,.3,1) infinite}
+@keyframes dotpulse{0%{transform:scale(1);opacity:.75}70%,100%{transform:scale(3.4);opacity:0}}
+.callout__dot:hover{transform:scale(1.15)}
+.callout__dot:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:50%}
+.callout.is-open .callout__dot::after{animation:none;opacity:0}
+.callout.is-open .callout__dot{box-shadow:0 0 0 6px rgba(255,255,255,.34),0 2px 10px rgba(0,0,0,.3)}
+/* the popup stays folded away until its dot is pressed */
+.callout__card,.callout__stem{transition:opacity .3s var(--ease),transform .35s var(--ease),visibility 0s linear .35s}
+.callout:not(.is-open) .callout__card,.callout:not(.is-open) .callout__stem{opacity:0;visibility:hidden;pointer-events:none}
+.callout--up:not(.is-open) .callout__card{transform:translateY(8px) scale(.97)}
+.callout--down:not(.is-open) .callout__card{transform:translateY(-8px) scale(.97)}
+.callout.is-open .callout__card,.callout.is-open .callout__stem{transition:opacity .3s var(--ease),transform .35s var(--ease),visibility 0s}
+.callout--up .callout__card{transform-origin:30px 100%}
+.callout--down .callout__card{transform-origin:30px 0}
+@media (prefers-reduced-motion:reduce){.callout__dot::after{animation:none;opacity:0}}
+.callout__stem{position:absolute;left:-.5px;width:1px;height:var(--stem);background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.55))}
+.callout--down .callout__stem{top:8px}
+.callout--up .callout__stem{bottom:8px}
+.callout__card{position:absolute;left:calc(-30px - var(--shift,0px));width:400px;padding:14px;border-radius:var(--r);
+  display:grid;grid-template-columns:minmax(0,1fr) 136px;gap:18px;align-items:stretch;transition:transform .3s var(--ease)}
+.callout--down .callout__card{top:calc(var(--stem) + 8px)}
+.callout--up .callout__card{bottom:calc(var(--stem) + 8px)}
+.callout--thumb-left .callout__card{grid-template-columns:136px minmax(0,1fr)}
+.callout--thumb-left .callout__thumb{order:-1}
+.callout__thumb{width:136px;height:170px;border-radius:14px;object-fit:cover}
+.callout__text{display:flex;flex-direction:column;padding:6px 4px 6px 6px}
+.callout__title{font:500 25px/1.02 var(--font);letter-spacing:-.04em;margin-bottom:auto;padding-bottom:16px}
+.callout__body{font-size:15.5px;line-height:1.4;color:var(--ink-2);letter-spacing:-.01em}
+.callout.is-open .callout__card:hover{transform:translateY(-3px)}
+.js .hero__ui .intro,.js .hero__ui .callout,.js .next{opacity:0}
+/* compact: just the name in a glass pill, when the full card has no room */
+.callout--compact .callout__card{width:auto;left:calc(-24px - var(--shift,0px));display:block;padding:11px 18px;border-radius:999px;white-space:nowrap}
+.callout--compact .callout__thumb,.callout--compact .callout__body{display:none}
+.callout--compact .callout__text{padding:0}
+.callout--compact .callout__title{font-size:16px;padding:0;letter-spacing:-.02em}
+/* shorter desktop screens: smaller cards */
+@media (min-width:821px) and (max-height:860px){
+  :root{--stem:40px}
+  .callout__card{width:360px;gap:14px;padding:12px}
+  .callout__card,.callout--thumb-left .callout__card{grid-template-columns:minmax(0,1fr) 112px}
+  .callout--thumb-left .callout__card{grid-template-columns:112px minmax(0,1fr)}
+  .callout__thumb{width:112px;height:140px}
+  .callout__title{font-size:22px;padding-bottom:10px}
+  .callout__body{font-size:14.5px}
+}
+
+/* feature pointers inside each room: shown while the camera rests there */
+.features{position:absolute;inset:0;z-index:4;pointer-events:none}
+.feature{visibility:hidden;opacity:0}
+.callout.is-open .callout__card{pointer-events:auto}
+.deck[data-mode=static] .features{display:none}
+
+/* keep going */
+.next{position:absolute;z-index:5;right:var(--m);bottom:var(--m);display:flex;flex-direction:column;align-items:center;gap:14px;font:500 17px/1 var(--font);letter-spacing:-.02em}
+.next__ring{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;border:1px solid rgba(255,255,255,.5);transition:transform .3s var(--ease)}
+.next__btn{display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:#fff;color:#121212;transition:transform .3s var(--ease)}
+.next__btn svg{width:24px;height:24px;transition:transform .45s var(--ease)}
+.next:hover .next__btn{transform:scale(.94)}
+.next:active .next__ring{transform:scale(.97)}
+.next__up{display:none}
+.deck[data-end] .next__down{display:none}
+.deck[data-end] .next__up{display:inline}
+.deck[data-end] .next__btn svg{transform:rotate(180deg)}
+
+/* room cards over the film */
+.rooms{position:absolute;inset:0;z-index:5;pointer-events:none}
+.room{position:absolute;left:var(--m);bottom:var(--m);width:min(440px,calc(100% - 2 * var(--m)));padding:24px 26px 26px;border-radius:var(--r);
+  pointer-events:auto;visibility:hidden;will-change:transform,opacity;background:var(--glass-strong)}
+.room__name{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px;font:500 clamp(30px,2.6vw,42px)/1 var(--font);letter-spacing:-.045em;margin-bottom:16px}
+.room__size{font:500 14px/1 var(--font);letter-spacing:0;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.room__lead{font:500 19px/1.32 var(--font);letter-spacing:-.02em;margin-bottom:8px}
+.room__body{font-size:15.5px;line-height:1.5;color:var(--ink-2)}
+
+/* film grain: one generated tile of fine mono noise, jumped about ~13 times a second; fixed, on top, never in the way */
+.grain{position:fixed;top:0;left:0;width:calc(100% + 240px);height:calc(100% + 240px);z-index:60;pointer-events:none;
+  background-image:var(--grain);background-size:240px 240px;opacity:.06;mix-blend-mode:overlay;will-change:transform;animation:grain .92s steps(1,end) infinite}
+@keyframes grain{0.0%{transform:translate3d(0px,0px,0)}8.33%{transform:translate3d(-90px,-46px,0)}16.67%{transform:translate3d(-109px,-174px,0)}25.0%{transform:translate3d(-20px,-26px,0)}33.33%{transform:translate3d(-218px,-145px,0)}41.67%{transform:translate3d(-32px,-101px,0)}50.0%{transform:translate3d(-157px,-22px,0)}58.33%{transform:translate3d(-137px,-62px,0)}66.67%{transform:translate3d(-17px,-30px,0)}75.0%{transform:translate3d(-119px,-115px,0)}83.33%{transform:translate3d(-25px,-69px,0)}91.67%{transform:translate3d(-31px,-149px,0)}}
+@media (prefers-reduced-motion:reduce){.grain{animation:none}}
+/* a whisper of dark over the film, under all the type and glass */
+.dim{position:absolute;inset:0;z-index:1;pointer-events:none;background:rgba(10,9,8,.15)}
+
+/* footer: the balcony at sunset loops behind a dark wash */
+.foot{position:relative;min-height:100svh;overflow:hidden;isolation:isolate;display:flex;background:#0e0e0d}
+.foot__media{position:absolute;inset:0;z-index:-2;opacity:.34;filter:saturate(.85)}   /* the loop as a faint overlay on the dark */
+.foot__media img,.foot__media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.foot__media video{opacity:0;transition:opacity .8s var(--ease)}
+.foot__media video[data-on]{opacity:1}
+.foot__shade{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,#0e0e0d 0%,rgba(14,14,13,0) 30%,rgba(14,14,13,0) 60%,#0e0e0d 100%)}
+.foot__inner{position:relative;width:100%;display:flex;flex-direction:column;gap:clamp(28px,5vh,56px);padding:clamp(72px,12vh,140px) var(--m) var(--m)}
+.foot__top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.foot__head{font:500 clamp(40px,5.4vw,92px)/.95 var(--font);letter-spacing:-.055em;text-wrap:balance;max-width:12ch}
+.foot__cta{height:52px;padding:0 30px;font-size:18px}
+.foot__cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:26px 28px;border-radius:var(--r);margin-top:auto}
+.foot__col h3{font:500 14px/1 var(--font);letter-spacing:.01em;color:var(--ink-3);margin:0 0 14px}
+.foot__col a,.foot__col p{display:block;font:500 18px/1.25 var(--font);letter-spacing:-.02em;color:#fff;margin:0 0 8px}
+.foot__col a{width:max-content;max-width:100%;transition:opacity .2s}
+.foot__col a:hover{opacity:.7}
+.foot__links{display:flex;flex-wrap:wrap;gap:8px}
+.foot__col .foot__links .pill{display:inline-flex;align-items:center;width:auto;height:40px;padding:0 16px;font:500 15.5px/1 var(--font);margin:0}
+.foot__mark{display:flex;align-items:center;gap:.18em;font:600 clamp(56px,13.5vw,260px)/.8 var(--font);letter-spacing:-.07em;color:#fff;opacity:.92;white-space:nowrap;margin:0 -.02em}
+.foot__mark svg{width:.7em;height:.7em;flex:none;stroke-width:1.4}
+.foot__base{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line);font:400 14px/1.3 var(--font);color:var(--ink-3)}
+.foot__base a{color:var(--ink-2);transition:color .2s}
+.foot__base a:hover{color:#fff}
+@media (max-width:820px){
+  .foot__cols{grid-template-columns:1fr;gap:22px;padding:22px}
+  .foot__mark{font-size:15.5vw}
+}
+@media (prefers-reduced-motion:reduce){.foot__media video{display:none}}
+
+/* reduced motion: one still page */
+.deck[data-mode=static] .hero__video,.deck[data-mode=static] .rooms,.deck[data-mode=static] .next{display:none}
+
+/* narrower desktops: tighter pills */
+@media (min-width:821px) and (max-width:1180px){
+  .nav__list{gap:6px}
+  .pill{height:42px;padding:0 15px;font-size:15.5px}
+  .pill--light{padding:0 18px}
+  .brand__name{font-size:19px}
+}
+/* phones and small tablets */
+@media (max-width:820px){
+  :root{--m:18px;--stem:40px}
+  .title{font-size:15vw;top:104px;letter-spacing:-.058em}
+  .nav__list{gap:8px}
+  .pill{height:40px;padding:0 16px;font-size:15px}
+  .pill--light{padding:0 18px}
+  .brand__name{font-size:18px}
+  .brand__logo{width:24px;height:24px}
+  .pill--room{display:none}
+  .intro{width:calc(100% - 2 * var(--m) - 92px)}
+  .intro__head{font-size:22px;margin-bottom:14px}
+  .intro__body{font-size:14.5px;text-indent:1.6em}
+  .intro__foot{flex-direction:column;align-items:flex-start;gap:8px}
+  .intro__tag{font-size:14.5px}
+  .next{gap:8px;font-size:14px}
+  .next__ring{width:74px;height:74px}
+  .next__btn{width:58px;height:58px}
+  .next__btn svg{width:20px;height:20px}
+  .room{bottom:calc(var(--m) + 112px);padding:20px}
+  .room__lead{font-size:17px}
+  .room__body{font-size:14.5px}
+}
+/* short landscape phones */
+@media (max-height:520px) and (orientation:landscape){
+  .title{font-size:9vw;top:78px}
+  .intro,.callout{display:none}
+  .room{bottom:var(--m);right:calc(var(--m) + 100px);width:auto;max-width:460px;padding:14px 18px}
+  .room__name{font-size:24px;margin-bottom:8px}
+  .room__body{display:none}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollToPlugin.min.js"></script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<script>{const n=240,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),d=g.createImageData(n,n);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);document.documentElement.style.setProperty('--grain','url('+c.toDataURL()+')')}</script>
+
+<div class="deck" data-mode="scroll">
+ <div class="deck__view">
+  <section class="hero" id="top" aria-label="Deepwood">
+   <div class="hero__media">
+     <img class="hero__still" data-img="plate" width="2560" height="1440" alt="Deepwood from the drive: a cedar-clad, board-formed concrete house with a lit glass stair tower among tall firs">
+     <video class="hero__video" aria-hidden="true" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+   </div>
+   <span class="dim" aria-hidden="true"></span>
+   <span class="shade" aria-hidden="true"></span>
+
+   <h1 class="title"><span class="title__line"><span>Deepwood</span></span><span class="title__line"><span>Forest House</span></span></h1>
+
+   <header class="nav">
+     <a class="brand" href="#top" aria-label="Ember &amp; Fir, back to the top">
+       <svg class="brand__logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 17.6 21.4H6.4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="16.2" r="1.55" fill="currentColor"/></svg>
+       <span class="brand__name">Ember &amp; Fir</span>
+     </a>
+     <nav class="nav__list" aria-label="Rooms">
+       <a class="pill glass pill--room" href="#lounge" data-room="lounge">lounge</a>
+       <a class="pill glass pill--room" href="#kitchen" data-room="kitchen">kitchen</a>
+       <a class="pill glass pill--room" href="#bedroom" data-room="bedroom">bedroom</a>
+       <a class="pill glass pill--room" href="#balcony" data-room="balcony">balcony</a>
+       <a class="pill pill--light" href="#book" aria-haspopup="dialog" aria-controls="book">book a stay</a>
+     </nav>
+   </header>
+
+   <form class="book glass" id="book" name="booking" method="POST" action="./" data-netlify="true" netlify-honeypot="bot-field" data-recipient="stay@deepwood.house" role="dialog" aria-modal="false" aria-labelledby="book-title" novalidate hidden>
+     <input type="hidden" name="form-name" value="booking">
+     <p hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+     <input type="hidden" name="guests" id="book-guests-in" value="2">
+     <button class="book__close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+     <h2 class="book__title" id="book-title">Book a stay</h2>
+     <p class="book__lead">Deepwood sleeps six. Choose your dates and we'll hold them for you.</p>
+     <div class="book__row">
+       <label class="book__field"><span>Arrive</span><input type="date" id="book-in" name="arrive" required></label>
+       <label class="book__field"><span>Leave</span><input type="date" id="book-out" name="leave" required></label>
+     </div>
+     <div class="book__field book__guests"><span id="book-guests-label">Guests</span>
+       <div class="book__stepper" role="group" aria-labelledby="book-guests-label">
+         <button type="button" data-step="-1" aria-label="One guest fewer">−</button>
+         <output id="book-guests" aria-live="polite">2</output>
+         <button type="button" data-step="1" aria-label="One guest more">+</button>
+       </div>
+     </div>
+     <div class="book__row book__row--you">
+       <label class="book__field"><span>Your name</span><input type="text" id="book-name" name="name" autocomplete="name" required></label>
+       <label class="book__field"><span>Email</span><input type="email" id="book-email" name="email" autocomplete="email" inputmode="email" required></label>
+     </div>
+     <p class="book__sum" id="book-sum" aria-live="polite"></p>
+     <div class="book__actions">
+       <button class="pill pill--light book__send" type="submit" id="book-send">Request these dates</button>
+     </div>
+     <p class="book__note" id="book-note" aria-live="polite">We reply within a day from <b>stay@deepwood.house</b></p>
+     <div class="book__draft" id="book-draft" hidden>
+       <a class="pill glass" id="book-mail" href="mailto:stay@deepwood.house">Open in your mail app</a>
+       <button class="pill glass book__copy" type="button" id="book-copy">Copy the request</button>
+     </div>
+   </form>
+
+   <div class="hero__ui">
+     <div class="intro">
+       <h2 class="intro__head">We built a quiet house among the firs</h2>
+       <div class="intro__foot">
+         <p class="intro__body">Cedar, concrete and glass, a long fire and the forest at every window. Six guests, three bedrooms, and nothing on the calendar.</p>
+         <span class="intro__tag">{ Cascadia }</span>
+       </div>
+     </div>
+
+     <div class="callout callout--up callout--thumb-left" data-at="bedroom" data-side="up">
+       <span class="callout__stem" aria-hidden="true"></span>
+       <button class="callout__dot" type="button" aria-expanded="false" aria-label="The bedroom"></button>
+       <a class="callout__card glass" href="#bedroom">
+         <img class="callout__thumb" data-img="thumb-bedroom" width="320" height="400" alt="">
+         <span class="callout__text">
+           <span class="callout__title">The bedroom</span>
+           <span class="callout__body">A low linen bed with the firs at the glass, and a balcony beyond.</span>
+         </span>
+       </a>
+     </div>
+
+     <div class="callout callout--down" data-at="lounge" data-side="down">
+       <span class="callout__stem" aria-hidden="true"></span>
+       <button class="callout__dot" type="button" aria-expanded="false" aria-label="The lounge"></button>
+       <a class="callout__card glass" href="#lounge">
+         <span class="callout__text">
+           <span class="callout__title">The lounge</span>
+           <span class="callout__body">Two storeys of glass. A fire set in concrete. Candles on the oak table.</span>
+         </span>
+         <img class="callout__thumb" data-img="thumb-lounge" width="320" height="400" alt="">
+       </a>
+     </div>
+   </div>
+
+   <a class="next" href="#next" data-next aria-label="Keep going to the next room">
+     <span><span class="next__down">keep going</span><span class="next__up">back to top</span></span>
+     <span class="next__ring"><span class="next__btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+   </a>
+
+   <div class="rooms" id="lounge">
+     <div class="room glass" data-room="lounge">
+       <h2 class="room__name">The lounge<span class="room__size">64 m²</span></h2>
+       <p class="room__lead">Two storeys of glass, with the forest on three sides.</p>
+       <p class="room__body">A long fire set into board-formed concrete, a deep linen sectional, two leather chairs and a low oak table lit with candles.</p>
+     </div>
+     <div class="room glass" data-room="kitchen">
+       <h2 class="room__name">The kitchen<span class="room__size">32 m²</span></h2>
+       <p class="room__lead">A stone island, lit from beneath, seats four.</p>
+       <p class="room__body">Walnut panelling, twin ovens and three slim pendants, with a strip of window behind the sink that keeps the firs in view.</p>
+     </div>
+     <div class="room glass" data-room="bedroom">
+       <h2 class="room__name">The bedroom<span class="room__size">36 m²</span></h2>
+       <p class="room__lead">A low linen bed, with the firs right outside.</p>
+       <p class="room__body">A fire set into the wall, a reading chair and ottoman, and glass doors the width of the room.</p>
+     </div>
+     <div class="room glass" data-room="balcony">
+       <h2 class="room__name">The balcony<span class="room__size">14 m²</span></h2>
+       <p class="room__lead">Out in the treetops at sundown.</p>
+       <p class="room__body">Two deep chairs, a stone table with candles, and nothing between you and the forest but a glass rail.</p>
+     </div>
+   </div>
+   <div class="features">
+     <div class="feature-set" data-room="lounge">
+       <div class="callout feature callout--up callout--thumb-left" data-p="0.72,0.45,0.678,0.453" data-side="up"><span class="callout__stem" aria-hidden="true"></span><button class="callout__dot" type="button" aria-expanded="false" aria-label="The glass wall"></button><span class="callout__card glass"><img class="callout__thumb" data-img="f-glasswall" width="320" height="400" alt=""><span class="callout__text"><span class="callout__title">The glass wall</span><span class="callout__body">Two storeys of glass, so the firs become the wallpaper.</span></span></span></div>
+       <div class="callout feature callout--up" data-p="0.565,0.765,0.532,0.773" data-side="up"><span class="callout__stem" aria-hidden="true"></span><button class="callout__dot" type="button" aria-expanded="false" aria-label="The oak table"></button><span class="callout__card glass"><span class="callout__text"><span class="callout__title">The oak table</span><span class="callout__body">A slab of solid oak, low enough for feet, books and candles.</span></span><img class="callout__thumb" data-img="f-table" width="320" height="400" alt=""></span></div>
+     </div>
+     <div class="feature-set" data-room="kitchen">
+       <div class="callout feature callout--up callout--thumb-left" data-p="0.612,0.515,0.57,0.516" data-side="up"><span class="callout__stem" aria-hidden="true"></span><button class="callout__dot" type="button" aria-expanded="false" aria-label="The faucet"></button><span class="callout__card glass"><img class="callout__thumb" data-img="f-faucet" width="320" height="400" alt=""><span class="callout__text"><span class="callout__title">The faucet</span><span class="callout__body">A matte black pull-down tap over a sink set into honed stone.</span></span></span></div>
+       <div class="callout feature callout--up" data-p="0.33,0.705,0.3,0.709" data-side="up"><span class="callout__stem" aria-hidden="true"></span><button class="callout__dot" type="button" aria-expanded="false" aria-label="The island"></button><span class="callout__card glass"><span class="callout__text"><span class="callout__title">The island</span><span class="callout__body">Four seats along dark stone, lit softly from beneath.</span></span><img class="callout__thumb" data-img="f-island" width="320" height="400" alt=""></span></div>
+     </div>
+     <div class="feature-set" data-room="bedroom">
+       <div class="callout feature callout--up callout--thumb-left" data-p="0.8,0.5,0.805,0.501" data-side="up"><span class="callout__stem" aria-hidden="true"></span><button class="callout__dot" type="button" aria-expanded="false" aria-label="The bed"></button><span class="callout__card glass"><img class="callout__thumb" data-img="f-bed" width="320" height="400" alt=""><span class="callout__text"><span class="callout__title">The bed</span><span class="callout__body">A low linen bed under a headboard washed in warm light.</span></span></span></div>
+       <div class="callout feature callout--down" data-p="0.4,0.36,0.4,0.359" data-side="down"><span class="callout__stem" aria-hidden="true"></span><button class="callout__dot" type="button" aria-expanded="false" aria-label="The glass doors"></button><span class="callout__card glass"><span class="callout__text"><span class="callout__title">The glass doors</span><span class="callout__body">Floor-to-ceiling doors that slide open onto the balcony.</span></span><img class="callout__thumb" data-img="f-doors" width="320" height="400" alt=""></span></div>
+     </div>
+     <div class="feature-set" data-room="balcony">
+       <div class="callout feature callout--up" data-p="0.3,0.552,0.317,0.551" data-side="up"><span class="callout__stem" aria-hidden="true"></span><button class="callout__dot" type="button" aria-expanded="false" aria-label="The glass rail"></button><span class="callout__card glass"><span class="callout__text"><span class="callout__title">The glass rail</span><span class="callout__body">Nothing between you and the canopy but clear glass.</span></span><img class="callout__thumb" data-img="f-rail" width="320" height="400" alt=""></span></div>
+       <div class="callout feature callout--up callout--thumb-left" data-p="0.64,0.86,0.656,0.859" data-side="up"><span class="callout__stem" aria-hidden="true"></span><button class="callout__dot" type="button" aria-expanded="false" aria-label="Candles at dusk"></button><span class="callout__card glass"><img class="callout__thumb" data-img="f-candles" width="320" height="400" alt=""><span class="callout__text"><span class="callout__title">Candles at dusk</span><span class="callout__body">A tray of lanterns on a stone table, lit as the sun drops.</span></span></span></div>
+     </div>
+   </div>
+  </section>
+ </div>
+</div>
+
+<footer class="foot" id="footer">
+  <div class="foot__media" aria-hidden="true">
+    <img data-img="foot-poster" width="1600" height="900" alt="" loading="lazy">
+    <video muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+  </div>
+  <span class="foot__shade" aria-hidden="true"></span>
+  <div class="foot__inner">
+    <div class="foot__top">
+      <h2 class="foot__head">Come and stay among the firs.</h2>
+      <a class="pill pill--light foot__cta" href="#book" aria-haspopup="dialog" aria-controls="book">book a stay</a>
+    </div>
+    <div class="foot__cols glass">
+      <nav class="foot__col" aria-label="Rooms in the house">
+        <h3>The house</h3>
+        <div class="foot__links">
+          <a class="pill glass" href="#lounge">lounge</a>
+          <a class="pill glass" href="#kitchen">kitchen</a>
+          <a class="pill glass" href="#bedroom">bedroom</a>
+          <a class="pill glass" href="#balcony">balcony</a>
+        </div>
+      </nav>
+      <div class="foot__col">
+        <h3>The stay</h3>
+        <p>Six guests, three bedrooms</p>
+        <p>Old fir forest, Cascade foothills</p>
+      </div>
+      <div class="foot__col">
+        <h3>Write to us</h3>
+        <p>stay@deepwood.house</p>
+        <a href="#top">Back to the top ↑</a>
+      </div>
+    </div>
+    <div class="foot__mark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 17.6 21.4H6.4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="16.2" r="1.55" fill="currentColor"/></svg><span>Ember &amp; Fir</span></div>
+    <div class="foot__base">
+      <span>© 2026 Ember &amp; Fir. Deepwood Forest House.</span>
+      <a href="https://internetdesign.sg" target="_blank" rel="noopener">internetdesign.sg 2026</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+'use strict';
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const deck = $('.deck'), video = $('.hero__video');
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+ScrollTrigger.config({ignoreMobileResize: true});   // a phone's address bar showing or hiding must not re-measure the page
+
+/* ---------- assets: the house film, cut into its three walks (files beside this page) ---------- */
+const IMG = {
+  plate: 'assets/images/plate.jpg',
+  'thumb-lounge': 'assets/images/thumb-lounge.jpg',
+  'thumb-bedroom': 'assets/images/thumb-bedroom.jpg',
+  'foot-poster': 'assets/images/foot-poster.jpg',
+  'f-glasswall': 'assets/images/f-glasswall.jpg',
+  'f-table': 'assets/images/f-table.jpg',
+  'f-faucet': 'assets/images/f-faucet.jpg',
+  'f-island': 'assets/images/f-island.jpg',
+  'f-bed': 'assets/images/f-bed.jpg',
+  'f-doors': 'assets/images/f-doors.jpg',
+  'f-rail': 'assets/images/f-rail.jpg',
+  'f-candles': 'assets/images/f-candles.jpg'
+};
+const imgUrl = k => IMG[k];
+$$('img[data-img]').forEach(im => { im.src = imgUrl(im.dataset.img); if (!im.closest('.hero')) im.loading = 'lazy'; });
+
+/* one film per screen size, with a keyframe every 8 frames, so the browser's own decoder
+   can jump to any moment at once: no frame cache, nothing decoded twice */
+const SMALL = innerWidth <= 820;
+const FILMS = {flyin: {seconds: 25.0, src: SMALL ? 'assets/video/house-sd.mp4' : 'assets/video/house-hd.mp4'}};
+
+/* where each glass callout is pinned on the first frame, as fractions of the 16:9 frame */
+const CALLOUTS = {
+  lounge:  {x: .50, y: .62},   // the lit glass doors
+  bedroom: {x: .66, y: .44}    // the glazed upper box
+};
+
+/* ---------- film: the scroll sets the moment, the video element shows it ---------- */
+let VW = innerWidth, VH = innerHeight;
+const cover = () => { const s = Math.max(VW / 16, VH / 9); return {s, w: 16 * s, h: 9 * s, x: (VW - 16 * s) / 2, y: (VH - 9 * s) / 2}; };
+const view = {film: 'flyin', p: 0};
+const EPS = .5 / 48;           // half a frame
+let target = 0, seeking = false, seekAt = 0;
+// one seek at a time: when it lands, jump straight to wherever the scroll is now
+function seek(){
+  if (video.readyState < 1) return;
+  if (seeking && performance.now() - seekAt < 1500) return;   // a seek that never lands must not stall the film
+  if (Math.abs(video.currentTime - target) < EPS){ seeking = false; return; }
+  seeking = true; seekAt = performance.now(); video.currentTime = target;
+}
+video.addEventListener('seeked', () => { seeking = false; seek(); });
+video.addEventListener('loadedmetadata', seek);
+video.addEventListener('loadeddata', () => { video.toggleAttribute('data-on', true); seek(); }, {once: true});
+// iPhones load a video only once it has played: start it muted and stop it at once
+const prime = () => { const p = video.play(); if (p) p.then(() => { video.pause(); seeking = false; seek(); }).catch(() => {}); };
+function sizeCanvas(){ VW = innerWidth; VH = innerHeight; }
+function setView(film, p){
+  view.p = Math.max(0, Math.min(1, p));
+  target = Math.min(view.p * FILMS.flyin.seconds, (video.duration || FILMS.flyin.seconds) - .001);
+  seek();
+}
+
+/* ---------- callouts: a dot on the film, a stem, a glass card that keeps inside the screen ---------- */
+const hero = $('.hero');
+const LAY = {m: 24, nav: 80, stem: 56};
+let built = false;   // set once the scroll timeline exists
+function measure(){
+  const root = getComputedStyle(document.documentElement);
+  LAY.m = parseFloat(root.getPropertyValue('--m')) || 24;
+  LAY.stem = parseFloat(root.getPropertyValue('--stem')) || 56;
+  LAY.nav = $('.nav').getBoundingClientRect().bottom;
+}
+// fx, fy: a point on the 16:9 frame; fresh: choose the card's side and size again
+function place(el, fx, fy, fresh, avoid){
+  const c = cover(), x = c.x + fx * c.w, y = c.y + fy * c.h, m = LAY.m;
+  el.style.setProperty('--x', x.toFixed(1) + 'px'); el.style.setProperty('--y', y.toFixed(1) + 'px');
+  const off = x < m || x > VW - m || y < LAY.nav + 20 || y > VH - m;   // cropped away on this screen
+  el.style.display = off ? 'none' : '';
+  if (off) return;
+  const card = $('.callout__card', el);
+  if (fresh || !el._w){
+    // popups open on demand, so the full card wins: on its own side, or the other side if only that fits; a pill on phones
+    let side = el.dataset.side, fits = false;
+    el.classList.remove('callout--compact', 'callout--up', 'callout--down');
+    el.classList.add('callout--' + side);
+    if (VW > 820){
+      const h = card.offsetHeight, upOK = y - LAY.stem - 8 - h > LAY.nav + 12, downOK = y + LAY.stem + 8 + h < VH - m;
+      if (side === 'up' ? upOK : downOK) fits = true;
+      else if (side === 'up' ? downOK : upOK){ el.classList.replace('callout--' + side, 'callout--' + (side === 'up' ? 'down' : 'up')); fits = true; }
+    }
+    if (!fits){ el.classList.remove('callout--down'); el.classList.add('callout--compact', 'callout--up'); }
+    el._fits = fits; el.style.setProperty('--shift', '0px'); el._w = card.offsetWidth;
+    // a dot that would sit under the room card or the keep-going button is left out on this screen
+    el._hide = !!avoid && avoid.some(r => r && x > r.left - 10 && x < r.right + 10 && y > r.top - 10 && y < r.bottom + 10);
+  }
+  if (el._hide){ el.style.display = 'none'; return; }
+  const left = x - (el._fits ? 30 : 24), over = left + el._w - (VW - m), under = m - left;
+  el.style.setProperty('--shift', (over > 0 ? over : under > 0 ? -under : 0).toFixed(1) + 'px');
+}
+function layoutHero(){
+  measure();
+  $$('.hero__ui .callout').forEach(el => { const p = CALLOUTS[el.dataset.at]; place(el, p.x, p.y, true); });
+  const nextRect = $('.next').getBoundingClientRect();
+  $$('.feature').forEach(el => {
+    const [x0, y0] = el.dataset.p.split(',').map(Number), card = $(`.room[data-room="${el.closest('.feature-set').dataset.room}"]`);
+    // the room card's resting box (its transform only nudges it while it rises)
+    const r = card.getBoundingClientRect(), y = parseFloat(gsap.getProperty(card, 'y')) || 0;
+    place(el, x0, y0, true, [{left: r.left, right: r.right, top: r.top - y, bottom: r.bottom - y}, nextRect]);
+  });
+  if (built) syncFeatures();
+}
+// each feature's dot follows the camera's drift through its room's pause (tracked at the pause's start and end)
+function syncFeatures(){
+  STOPS.forEach(s => {
+    const t = tl.time();
+    if (t < labels[s.room] - .2 || t > labels[s.room] + REST + .1) return;
+    const u = Math.max(0, Math.min(1, (film.t - s.to) / (s.rest - s.to)));
+    $$(`.feature-set[data-room="${s.room}"] .feature`).forEach(el => {
+      const [x0, y0, x1, y1] = el.dataset.p.split(',').map(Number);
+      place(el, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, false);
+    });
+  });
+}
+
+/* ---------- reduced motion: a plain still page ---------- */
+if (RM){
+  deck.dataset.mode = 'static';
+  $$('.title__line > span, .intro, .callout').forEach(e => { e.style.transform = 'none'; e.style.opacity = 1; });
+  addEventListener('resize', () => { sizeCanvas(); layoutHero(); }); sizeCanvas(); layoutHero(); document.fonts.ready.then(layoutHero);
+  return;
+}
+
+/* ---------- start: no loading screen. The still is the hero at once; the video takes over when its first frame is in ---------- */
+history.scrollRestoration = 'manual'; scrollTo(0, 0);
+sizeCanvas(); layoutHero();
+video.muted = true; video.defaultMuted = true; video.playsInline = true;
+video.src = FILMS.flyin.src; video.load();
+if (TOUCH){ prime(); addEventListener('touchstart', prime, {once: true, passive: true}); }
+const plateReady = new Promise(r => { const im = $('.hero__still'); if (im.complete) r(); else { im.onload = r; im.onerror = r; } });
+// the words slide in once the still is up (or after a short wait on a slow connection)
+Promise.all([document.fonts.ready, Promise.race([plateReady, new Promise(r => setTimeout(r, 1200))])]).then(() => { layoutHero(); build(); intro(); });
+
+/* ---------- intro: the name rises out of its lines, then the glass settles in ---------- */
+function intro(){
+  gsap.timeline({defaults: {ease: 'power4.out'}})
+    .fromTo('.title__line > span', {yPercent: 105, y: 0}, {yPercent: 0, y: 0, duration: 1.3, stagger: .12}, .1)
+    .fromTo('.nav__list .pill', {autoAlpha: 0, y: -10}, {autoAlpha: 1, y: 0, duration: .7, stagger: .05, ease: 'power3.out'}, .25)
+    .fromTo('.intro', {autoAlpha: 0, y: 18}, {autoAlpha: 1, y: 0, duration: .9, ease: 'power3.out'}, .6)
+    .fromTo('.hero__ui .callout', {autoAlpha: 0, y: 12}, {autoAlpha: 1, y: 0, duration: .8, stagger: .14, ease: 'power3.out'}, .85)
+    .fromTo('.next', {autoAlpha: 0, scale: .9}, {autoAlpha: 1, scale: 1, duration: .8, ease: 'back.out(1.6)'}, 1);
+}
+
+/* ---------- the scroll: hero -> through the glass -> lounge, then it stops ---------- */
+let route = 'kitchen', tl = null, st = null, o = null, total = 0, labels = {};
+let mode = 'scroll'; // scroll | walk | room | back
+const room = k => $(`.room[data-room="${k}"]`);
+const U = t => st.start + (st.end - st.start) * t / total;   // beat -> scrollY
+const Wb = y => (y - st.start) / (st.end - st.start) * total; // scrollY -> beat
+
+// the house film's shots (cuts at 4.98, 10.07, 15.06, 19.06 s): each room gets a card and a short pause
+const STOPS = [
+  {room: 'lounge',  from: 0,     to: 9.55,  rest: 10.03},
+  {room: 'kitchen', from: 10.07, to: 14.6,  rest: 15.03},
+  {room: 'bedroom', from: 15.07, to: 18.6,  rest: 19.03},
+  {room: 'balcony', from: 19.07, to: 24.55, rest: 25.0}
+];
+const PACE = 10.042 / 2.2;   // film seconds per screen, as the reference's fly-in
+const REST = .9;             // screens each room card holds
+const film = {t: 0};
+function build(){
+  o = {heroHold: .3, leave: .5, enter: 0, settle: .15};
+  const moves = STOPS.map(s => (s.to - s.from) / PACE);
+  o.enter = moves.reduce((a, b) => a + b, 0) + REST * STOPS.length;
+  total = Object.values(o).reduce((a, b) => a + b, 0);
+  deck.style.setProperty('--beats', total.toFixed(3));
+  gsap.set('.room', {autoAlpha: 0, y: 18});
+  gsap.set('.feature', {autoAlpha: 0});
+  film.t = 0;
+  tl = gsap.timeline({defaults: {ease: 'none'}, onUpdate: syncFilm,
+    scrollTrigger: {trigger: deck, start: 'top top', end: 'bottom bottom', scrub: .5, invalidateOnRefresh: true}});
+  st = tl.scrollTrigger;
+  let b = 0; const T = (name, len) => { tl.addLabel(name, b); b += len; };
+  T('start', o.heroHold); T('leave', o.leave);
+  // the name lifts away, the glass fades, the small wordmark takes the corner
+  tl.to('.title', {y: () => -Math.round(.12 * innerHeight), autoAlpha: 0, duration: o.leave}, 'leave')
+    .to('.hero__ui', {y: () => Math.round(.06 * innerHeight), autoAlpha: 0, duration: .7 * o.leave}, 'leave')
+    .to('.shade', {opacity: .6, duration: o.leave}, 'leave');
+  tl.addLabel('enter', b);
+  STOPS.forEach((s, i) => {
+    const move = moves[i], card = room(s.room), prev = i ? room(STOPS[i - 1].room) : null;
+    tl.addLabel('to-' + s.room, b);
+    // the last room's card leaves while the camera moves on, before the cut
+    if (prev) tl.to(prev, {autoAlpha: 0, y: -12, duration: Math.min(.2, .3 * move)}, b);
+    tl.fromTo(film, {t: s.from}, {t: s.to, duration: move}, b);
+    // this room's card rises over the last part of the move
+    tl.fromTo(card, {autoAlpha: 0, y: 18}, {autoAlpha: 1, y: 0, duration: Math.min(.35, .4 * move), immediateRender: false}, b + move - Math.min(.35, .4 * move));
+    b += move;
+    tl.addLabel(s.room, b);
+    // the pause: the camera drifts to the end of the shot while the card holds
+    tl.fromTo(film, {t: s.to}, {t: s.rest, duration: REST, immediateRender: false}, b);
+    // this room's feature pointers settle in, then leave before the camera moves on
+    const feats = $$(`.feature-set[data-room="${s.room}"] .feature`);
+    tl.fromTo(feats, {autoAlpha: 0, y: 10}, {autoAlpha: 1, y: 0, duration: .12, stagger: .04, immediateRender: false}, b - .17);   // in by the time the camera settles
+    if (i < STOPS.length - 1) tl.to(feats, {autoAlpha: 0, y: -8, duration: .12}, b + REST - .14);
+    b += REST;
+  });
+  T('settle', o.settle);
+  tl.to({}, {duration: o.settle}, 'settle');
+  labels = tl.labels; built = true;
+  ScrollTrigger.refresh();
+  syncFilm();
+}
+// the frame comes straight from the timeline's own clock
+function syncFilm(){
+  if (!tl || mode !== 'scroll') return;
+  if (labels.balcony !== undefined){
+    deck.toggleAttribute('data-end', tl.time() > labels.balcony - .05); syncFeatures();
+    // which place the scroll is in: the hero, or one room's pause; moving on folds any open popup away
+    const t = tl.time(), here = (STOPS.find(s => t > labels[s.room] - .25 && t < labels[s.room] + REST + .05) || {}).room || (t < labels.enter ? 'hero' : 'between');
+    if (here !== lastStop){ lastStop = here; closeCallouts(); $$('.pill--room').forEach(p => { const on = p.dataset.room === here; p.classList.toggle('is-here', on); on ? p.setAttribute('aria-current', 'location') : p.removeAttribute('aria-current'); }); }
+  }
+  setView('flyin', tl.time() < labels.enter ? 0 : film.t / FILMS.flyin.seconds);
+}
+
+/* ---------- travel: the hotspot plays the fly-in while the page follows ---------- */
+let cancel = null;
+const stop = () => { if (cancel){ cancel(); cancel = null; } };
+['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, () => { if (mode === 'scroll') stop(); }, {passive: true}));
+// fast: the nav's jump, about .8s to the next room and never more than 1.6s; otherwise keep going's slow stroll
+function glide(t, done, fast){
+  const y = U(t), dist = Math.abs(y - scrollY) / innerHeight;
+  const duration = fast ? Math.min(1.6, .5 + .14 * dist) : Math.max(.4, dist / (1.4 * .7));
+  const tw = gsap.to(window, {scrollTo: {y, autoKill: false}, duration, ease: fast ? 'power3.inOut' : 'sine.inOut', onComplete: done});
+  cancel = () => tw.kill();
+}
+function goTo(name, fast){
+  stop();
+  glide(labels[name], () => { cancel = null; }, fast);
+}
+function goTop(fast){
+  stop();
+  glide(0, () => { cancel = null; }, fast);
+}
+// keep going: the next room after wherever the scroll is now; from the balcony, back to the top
+function next(){
+  if (deck.hasAttribute('data-end')) return goTop();
+  const b = Wb(scrollY), n = STOPS.find(s => labels[s.room] > b + .02);
+  goTo(n ? n.room : 'balcony');
+}
+
+/* ---------- footer: the balcony loop plays only while the footer is on screen ---------- */
+{
+  const fv = $('.foot__media video');
+  if (fv && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window){
+    fv.muted = true; fv.defaultMuted = true; fv.playsInline = true;
+    fv.addEventListener('playing', () => fv.toggleAttribute('data-on', true), {once: true});
+    const attach = () => { if (!fv.getAttribute('src')){ fv.src = 'assets/video/foot-loop.mp4'; fv.load(); } };
+    const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ attach(); near.disconnect(); } }, {rootMargin: '100% 0px'});
+    near.observe(fv);
+    // playing attaches the file first, whichever observer speaks first
+    const seen = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting){ attach(); const p = fv.play(); if (p) p.catch(() => {}); } else fv.pause();
+    }), {threshold: .05});
+    seen.observe($('.foot'));
+  }
+}
+
+/* ---------- booking form: dates, guests and who's asking. On Netlify it posts to Netlify Forms (form name "booking");
+   anywhere else, GitHub Pages included, it prepares the request as an email to open or copy ---------- */
+const book = $('#book'), bIn = $('#book-in'), bOut = $('#book-out'), bG = $('#book-guests'), bSum = $('#book-sum'), bNote = $('#book-note');
+const bName = $('#book-name'), bMail = $('#book-email'), bDraft = $('#book-draft'), bSend = $('#book-send');
+const TO = book.dataset.recipient, NOTE = `We reply within a day from <b>${TO}</b>`;
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const fromYmd = v => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); };
+const nice = d => d.toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'});
+const MAX_GUESTS = 6;
+{ const t = new Date(); t.setHours(0, 0, 0, 0); const a = new Date(t); a.setDate(a.getDate() + 14); const b = new Date(a); b.setDate(b.getDate() + 3);
+  bIn.min = ymd(t); bIn.value = ymd(a); bOut.value = ymd(b); }
+let guests = 2, request = '', subject = '';
+function bookUpdate(){
+  bOut.min = bIn.value || bIn.min;
+  $$('.book__stepper button').forEach(b => { b.disabled = (+b.dataset.step < 0 && guests <= 1) || (+b.dataset.step > 0 && guests >= MAX_GUESTS); });
+  bG.textContent = guests; $('#book-guests-in').value = guests;
+  const ok = bIn.value && bOut.value && fromYmd(bOut.value) > fromYmd(bIn.value);
+  bSum.classList.toggle('is-bad', !ok);
+  bSend.disabled = !ok;
+  if (!ok){ bSum.textContent = 'Pick a leaving date after the arrival date.'; request = ''; return; }
+  const a = fromYmd(bIn.value), b = fromYmd(bOut.value), n = Math.round((b - a) / 864e5);
+  bSum.textContent = `${n} night${n > 1 ? 's' : ''} · ${guests} guest${guests > 1 ? 's' : ''} · ${nice(a)} to ${nice(b)}`;
+  subject = `Dates at Deepwood: ${nice(a)} to ${nice(b)}`;
+  request = `Hello Deepwood,\n\nWe'd love to stay from ${nice(a)} to ${nice(b)} (${n} night${n > 1 ? 's' : ''}), ${guests} guest${guests > 1 ? 's' : ''}.\n\nName: ${bName.value.trim() || 'Not given'}\nEmail: ${bMail.value.trim() || 'Not given'}\n\nThank you!`;
+  $('#book-mail').href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(request)}`;
+}
+function openBook(){ closeCallouts(); book.hidden = false; bookUpdate(); bIn.focus({preventScroll: true}); }
+function closeBook(){ if (book.hidden) return; book.hidden = true; }
+bIn.addEventListener('change', () => { if (bOut.value && fromYmd(bOut.value) <= fromYmd(bIn.value)){ const d = fromYmd(bIn.value); d.setDate(d.getDate() + 1); bOut.value = ymd(d); } bookUpdate(); });
+bOut.addEventListener('change', bookUpdate);
+[bName, bMail].forEach(el => el.addEventListener('input', () => { el.removeAttribute('aria-invalid'); bookUpdate(); }));
+book.addEventListener('click', e => {
+  const st = e.target.closest('[data-step]');
+  if (st){ guests = Math.max(1, Math.min(MAX_GUESTS, guests + +st.dataset.step)); bookUpdate(); }
+  if (e.target.closest('.book__close')) closeBook();
+  if (e.target.closest('#book-copy') && request){
+    const b = $('#book-copy');
+    const text = `To: ${TO}\nSubject: ${subject}\n\n${request}`;
+    try { navigator.clipboard.writeText(text).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = `Copy blocked: write to ${TO}`; }); }
+    catch (err){ b.textContent = `Copy blocked: write to ${TO}`; }
+    setTimeout(() => { b.textContent = 'Copy the request'; }, 2600);
+  }
+});
+book.addEventListener('submit', e => {
+  e.preventDefault();
+  bookUpdate();
+  const okName = bName.value.trim().length > 0, okMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bMail.value.trim());
+  bName.setAttribute('aria-invalid', !okName); bMail.setAttribute('aria-invalid', !okMail);
+  if (!request) return;
+  if (!okName || !okMail){ bNote.textContent = !okName ? 'Please add your name.' : 'Please add an email address we can reply to.'; (!okName ? bName : bMail).focus(); return; }
+  if (/netlify\.(app|com)$/.test(location.hostname)){
+    bSend.disabled = true; bNote.textContent = 'Sending…';
+    fetch('/', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams(new FormData(book)).toString()})
+      .then(r => { if (!r.ok) throw 0; bNote.innerHTML = `Thank you. Your dates are with us, and we'll reply from <b>${TO}</b> within a day.`; bDraft.hidden = true; })
+      .catch(() => { bNote.textContent = `Something went wrong. Please try again, or email ${TO}.`; bDraft.hidden = false; })
+      .then(() => { bSend.disabled = false; });
+    return;
+  }
+  // GitHub Pages and other static hosts can't receive forms: hand the request over as an email instead
+  bDraft.hidden = false;
+  bNote.innerHTML = `This page can't send requests on its own here, so yours is ready as an email. Open it in your mail app, or copy it and send it to <b>${TO}</b>.`;
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') closeBook(); });
+document.addEventListener('pointerdown', e => { if (!book.hidden && !book.contains(e.target) && !e.target.closest('a[href="#book"]')) closeBook(); });
+
+/* ---------- dots: press to open a popup, press again, press elsewhere or Esc to close ---------- */
+function closeCallouts(except){
+  $$('.callout.is-open').forEach(c => { if (c !== except){ c.classList.remove('is-open'); $('.callout__dot', c).setAttribute('aria-expanded', 'false'); } });
+}
+function toggleCallout(c){
+  const open = !c.classList.contains('is-open');
+  closeCallouts(c);
+  c.classList.toggle('is-open', open);
+  $('.callout__dot', c).setAttribute('aria-expanded', String(open));
+}
+addEventListener('keydown', e => { if (e.key === 'Escape') closeCallouts(); });
+let lastStop = '';
+
+document.addEventListener('click', e => {
+  const dot = e.target.closest('.callout__dot');
+  if (dot){ e.preventDefault(); return toggleCallout(dot.closest('.callout')); }
+  if (!e.target.closest('.callout__card')) closeCallouts();
+  const a = e.target.closest('a[href^="#"]'); if (!a || !tl) return;
+  e.preventDefault();
+  if (a.hasAttribute('data-next')) return next();
+  const id = a.getAttribute('href').slice(1);
+  if (id === 'book') return book.hidden ? openBook() : closeBook();
+  // the nav, the brand and the outside cards jump quickly; keep going (above) strolls
+  if (id === 'top') return goTop(true);
+  if (id === 'house') return goTo('lounge', true);
+  if (STOPS.some(s => s.room === id)) return goTo(id, true);
+});
+
+/* ---------- resize ---------- */
+let rz = 0, lastW = innerWidth;
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
+  // on phones only a width change (rotation) re-measures; the address bar sliding in and out is ignored
+  if (TOUCH && innerWidth === lastW) return;
+  lastW = innerWidth; sizeCanvas(); layoutHero(); ScrollTrigger.refresh();
+}, 120); });
+})();
+</script>
+</body>
+</html>
