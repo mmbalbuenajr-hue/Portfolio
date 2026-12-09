@@ -73,7 +73,12 @@ svg.ar{width:1.05em;height:1.05em;vertical-align:-.17em;display:inline-block}
 .menu-items a:hover>span:last-child,.menu-items a:focus-visible>span:last-child{color:#101010}
 .np-status{display:flex;justify-content:space-between;gap:10px;padding:0 10px 8px;color:var(--dim);font-size:calc((var(--small)) * var(--fz));letter-spacing:.05em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){.menu-items,[data-navigation-status=active] .menu-items{transition:none}}
-.explore{padding-top:22px;font-size:calc((var(--small)) * var(--fz));letter-spacing:.04em;display:flex;gap:10px;align-items:center}
+.nav-right{display:flex;align-items:center;gap:clamp(14px,1.6vw,24px);padding-top:13px}
+.resume-btn{display:flex;align-items:center;gap:8px;height:30px;padding:0 11px;border:1px solid var(--line);border-radius:4px;background:rgba(14,12,10,.55);font-size:calc((var(--small)) * var(--fz));letter-spacing:.04em;transition:color .15s,border-color .15s,background .15s}
+.resume-btn .dl{width:10px;height:10px;flex:none;color:var(--accent)}
+.resume-btn:hover,.resume-btn:focus-visible{color:#101010;background:var(--accent);border-color:var(--accent);outline:0}
+.resume-btn:hover .dl,.resume-btn:focus-visible .dl{color:#101010}
+.explore{padding-top:0;font-size:calc((var(--small)) * var(--fz));letter-spacing:.04em;display:flex;gap:10px;align-items:center}
 .explore:hover,.skip:hover{color:var(--accent)}
 
 /* ---------- social pill ---------- */
@@ -304,6 +309,7 @@ a.dir-v:hover{color:var(--accent)}
 @media (max-width:990px){
   .brand-sub{display:none}
   .explore span.txt{display:none}
+  .resume-btn{height:28px;padding:0 9px}
   .home-h1{font-size:calc((12.6vw) * var(--fz));top:calc(84px + 4vw)}
   .corner-text{left:var(--pad);right:auto;bottom:150px}
   .skip{bottom:100px}
@@ -647,7 +653,10 @@ a,a *,button,button *,summary,summary *,label,.card,.card *,[role=button]{cursor
       <div class="np-status"><span>6 dirs</span><span>Esc to close</span></div>
     </div>
   </nav>
-  <a href="#offer" class="explore" data-anchor-target="#offer" data-hover-scramble><span class="txt" data-transition-scramble="0.03">Explore</span><svg class="ar"><use href="#arrow-r"/></svg></a>
+  <div class="nav-right">
+    <a href="assets/Manuel-Balbuena-Resume.pdf" class="resume-btn" download="Manuel-Balbuena-Resume.pdf" type="application/pdf" aria-label="Download résumé (PDF, 2.6 MB)" data-hover-scramble><svg class="dl" viewBox="0 0 10 10" aria-hidden="true"><path d="M4 0h2v5h2L5 8 2 5h2zM0 9h10v1H0z" fill="currentColor"/></svg><span class="txt" data-transition-scramble="0.03">Resume</span></a>
+    <a href="#offer" class="explore" data-anchor-target="#offer" data-hover-scramble><span class="txt" data-transition-scramble="0.03">Explore</span><svg class="ar"><use href="#arrow-r"/></svg></a>
+  </div>
 </header>
 
 <!-- hero overlay -->
@@ -1162,6 +1171,27 @@ $$('.menu-items a').forEach(a => a.addEventListener('click', closeMenu));
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.menu')) closeMenu(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && navEl.dataset.navigationStatus === 'active') { closeMenu(); menuTabEl.focus(); } });
 $$('[data-hover-scramble]').forEach(el => el.addEventListener('mouseenter', () => rescramble(el)));
+
+/* ---------- résumé download: a plain link on any normal host; inside the Claude artifact viewer, which blocks
+   plain downloads, hand the file over through its downloads capability instead ---------- */
+(() => {
+  const btn = $('.resume-btn'); if (!btn) return;
+  const href = btn.getAttribute('href'), name = btn.getAttribute('download') || 'Manuel-Balbuena-Resume.pdf';
+  let ns = null, blob = null, fetching = null;
+  const claudeRt = window.claude;
+  if (claudeRt && typeof claudeRt.use === 'function') claudeRt.use('downloads').then(n => { ns = n; }).catch(() => {});
+  const prefetch = () => { if (!ns || blob || fetching) return fetching; fetching = fetch(href).then(r => r.blob()).then(b => (blob = b)).catch(() => null); return fetching; };
+  btn.addEventListener('pointerenter', prefetch); btn.addEventListener('focus', prefetch);
+  btn.addEventListener('click', e => {
+    if (!ns) return;                       // normal site: let the link download the PDF
+    e.preventDefault();
+    const go = b => ns.save({filename: name, data: b}).catch(err => {
+      const c = err && err.code;
+      if (c && c !== 'declined' && c !== 'rate_limited') window.open(href, '_blank', 'noopener');
+    });
+    if (blob) go(blob); else Promise.resolve(prefetch()).then(b => b && go(b));
+  });
+})();
 
 /* ---------- Lenis anchor + scroll-down links (1 s, easeInOutQuart) ---------- */
 const quart = x => (x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2);
@@ -2650,6 +2680,8 @@ function initOffice(root, opts = {}) {
 
 
   window.__maxSay = (m, mood) => say(m, mood || 'happy', true);
+  const cvBtn = $('.resume-btn');
+  if (cvBtn) cvBtn.addEventListener('click', () => say(draw('cv', ['Résumé downloading. *Three pages*, zero fluff. Well, a little fluff.', 'Good call. It\'s all in there: *5+ years*, 40+ projects.', 'Downloading... Tell him Max sent you.']), 'happy', true));
   /* ----- events worth reacting to ----- */
   $$('.work-tab').forEach(t => t.addEventListener('click', () => { const f = FILTER[t.dataset.filter]; if (f) { const [m, mood] = draw('f:' + t.dataset.filter, f); say(m, mood, true); } }));
   // hovering a work card: a line about that project (not too often)
