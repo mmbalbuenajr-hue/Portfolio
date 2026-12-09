@@ -1,8 +1,10 @@
 # Portfolio
 
-Web designs, each in its own folder and served by GitHub Pages.
+Manzo's portfolio site, plus web designs, each in its own folder and served by GitHub Pages.
 
 Live: https://mmbalbuenajr-hue.github.io/Portfolio/
+
+The root `index.html` is the portfolio itself (retro CRT terminal theme). Its images, videos, 3D model and sprites live in `assets/`. Script libraries (GSAP, Lenis, three.js) load from jsDelivr.
 
 | Project | Live |
 | --- | --- |
