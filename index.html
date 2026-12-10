@@ -382,6 +382,10 @@ button,input,textarea{font-family:inherit}
 .wasd-hint .ch-t{order:1;transform:rotate(-14deg);transform-origin:100% 0}
 .wasd-hint .ch-ar{order:2;margin:-6px 0 0;transform:rotate(180deg);animation-name:hintPokeUR}
 @keyframes hintPokeUR{50%{translate:3px -3px}}
+.num-hint{align-items:flex-start}
+.num-hint .ch-t{order:2;transform:rotate(14deg);transform-origin:0 0}
+.num-hint .ch-ar{order:1;margin:-6px 0 0;transform:scaleY(-1);animation-name:hintPokeUL}
+@keyframes hintPokeUL{50%{translate:-3px -3px}}
 /* mini Manzo on the desk */
 .lite .grain,.lite .fx-grain,.lite .crt-bg::after,.lite .crt-flicker,.lite .fx-band,.lite .fx-flicker,.lite .holo::before{animation:none!important}
 .lite .fx-band,.lite .fx-flicker,.lite .scr-tex .static,.lite .scr-tex .roll{display:none}
@@ -403,6 +407,14 @@ button,input,textarea{font-family:inherit}
 .cfg-btn svg{width:55%;height:55%;shape-rendering:crispEdges;transition:transform .4s steps(4)}
 .cfg-btn:hover,.cfg-btn:focus-visible,.cfg-btn[aria-expanded=true]{background:var(--ph);border-color:var(--ph);color:var(--ph-ink);outline:0}
 .cfg-btn:hover svg,.cfg-btn[aria-expanded=true] svg{transform:rotate(90deg)}
+/* guides on/off, just left of the gear */
+.gd-btn{right:calc(var(--sw) * .081 + max(24px,var(--sw) * .052) + var(--sw) * .016)}
+.gd-btn:hover svg{transform:none}
+.gd-btn .sl{display:none}
+.gd-btn.is-off{opacity:.6}
+.gd-btn.is-off .sl{display:inline}
+html.no-guides .cfg-hint{display:none!important}
+.cfg-more{border-top:1px dashed var(--line);padding-top:6px}
 .cfg-pop{position:fixed;left:0;top:0;width:300px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px);text-transform:none;border:1px solid var(--line);border-radius:8px;background:#0e0c0a;overflow:hidden;box-shadow:0 18px 46px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.5);transition:opacity .22s steps(3),transform .22s steps(3),visibility 0s .22s}
 .cfg.open .cfg-pop{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .22s steps(3),transform .22s steps(3),visibility 0s}
 .cfg-pop .np-bar .bot-btn{margin-left:auto}
@@ -825,6 +837,7 @@ a,a *,button,button *,summary,summary *,label,.card,.card *,[role=button]{cursor
     <div class="con-copy">
       <div class="crt-boot" id="crt-boot" aria-hidden="true"></div>
       <button class="cfg-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cfg-pop" aria-label="Screen settings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 0h2v3H7zM7 13h2v3H7zM0 7h3v2H0zM13 7h3v2h-3zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2z" fill="currentColor"/><circle cx="8" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+      <button class="cfg-btn gd-btn" type="button" aria-pressed="true" aria-label="Hide guides" title="Guides on/off"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2h6v2H5zM3 4h2v2H3zM11 4h2v4h-2zM9 8h2v2H9zM7 9h2v3H7zM7 13h2v2H7z" fill="currentColor"/><path class="sl" d="M1 14h2v1H1zM3 12h2v2H3zM5 10h2v2H5zM7 8h2v2H7zM9 6h2v2H9zM11 4h2v2h-2zM13 2h2v2h-2z" fill="currentColor"/></svg></button>
       <div class="ph-osd" aria-hidden="true"></div>
       <div class="pw-msg" role="status" aria-live="polite" hidden><div class="pw-cmd"><span class="gt">C:\MANZO&gt;</span> shutdown /now</div><div class="pw-big"></div><div class="pw-sub"></div></div>
       <div class="scr-mode" data-mode="intro">
@@ -891,6 +904,7 @@ a,a *,button,button *,summary,summary *,label,.card,.card *,[role=button]{cursor
   <div class="cfg-hint" aria-hidden="true"><span class="ch-t">Click me!</span><svg class="ch-ar" viewBox="0 0 14 14"><path d="M12 0h2v2h-2zM10 2h2v2h-2zM8 4h2v2H8zM6 6h2v2H6zM4 8h2v2H4zM0 6h2v6h6v2H0z" fill="currentColor"/></svg></div>
   <div class="cfg-hint ph-hint" aria-hidden="true"><span class="ch-t">Change color!</span><svg class="ch-ar" viewBox="0 0 14 14"><path d="M12 0h2v2h-2zM10 2h2v2h-2zM8 4h2v2H8zM6 6h2v2H6zM4 8h2v2H4zM0 6h2v6h6v2H0z" fill="currentColor"/></svg></div>
   <div class="cfg-hint wasd-hint" aria-hidden="true"><span class="ch-t">Press WASD!</span><svg class="ch-ar" viewBox="0 0 14 14"><path d="M12 0h2v2h-2zM10 2h2v2h-2zM8 4h2v2H8zM6 6h2v2H6zM4 8h2v2H4zM0 6h2v6h6v2H0z" fill="currentColor"/></svg></div>
+  <div class="cfg-hint num-hint" aria-hidden="true"><span class="ch-t">Press 1–8!</span><svg class="ch-ar" viewBox="0 0 14 14"><path d="M12 0h2v2h-2zM10 2h2v2h-2zM8 4h2v2H8zM6 6h2v2H6zM4 8h2v2H4zM0 6h2v6h6v2H0z" fill="currentColor"/></svg></div>
   <div class="hero-line home-header-row-corner-text"></div>
   <div class="transition-wrap"><video id="header-home-transition" muted playsinline preload="auto"></video><div class="transition-shade"></div></div>
 </section>
@@ -1448,9 +1462,26 @@ gsap.ticker.add(placeHint);
 addEventListener('resize', () => { hintW = 0; });
 const openCfg = () => {
   closeMenu(); placeCfg(); cfgEl.classList.add('open'); cfgBtn.setAttribute('aria-expanded', 'true');
-  const sel = $('.cfg-opt[aria-checked=true]'); if (sel && !REDUCED) rescramble(sel);
+  const sel = $('.cfg-opt[data-mode][aria-checked=true]'); if (sel && !REDUCED) rescramble(sel);
 };
 cfgBtn.addEventListener('click', () => cfgEl.classList.contains('open') ? closeCfg() : openCfg());
+/* guides: the "Click me!", "Change color!" and "Press WASD!" tags, on or off (remembered) */
+{
+  const btn = $('.gd-btn'), tog = $('.cfg-tog');
+  let on = true; try { on = localStorage.getItem('guides') !== 'off'; } catch (e) {}
+  const apply = () => {
+    document.documentElement.classList.toggle('no-guides', !on);
+    btn.classList.toggle('is-off', !on); btn.setAttribute('aria-pressed', String(on)); btn.setAttribute('aria-label', on ? 'Hide guides' : 'Show guides');
+    tog.setAttribute('aria-checked', String(on)); $('.d', tog).textContent = on ? 'on' : 'off';
+  };
+  const set = v => {
+    on = v; try { localStorage.setItem('guides', on ? 'on' : 'off'); } catch (e) {} apply();
+    if (typeof sfx !== 'undefined') sfx.click();
+    if (window.__maxSay) window.__maxSay(on ? 'Guides *on*. Little arrows everywhere. You\'re welcome.' : 'Guides *off*. You know your way around. I\'m proud of you.', on ? 'happy' : 'relaxed');
+  };
+  btn.addEventListener('click', () => set(!on)); tog.addEventListener('click', () => set(!on));
+  apply();
+}
 menuTabEl.addEventListener('click', closeCfg);
 $('[data-cfg=close]').addEventListener('click', () => { closeCfg(); cfgBtn.focus(); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.cfg, .cfg-btn')) closeCfg(); });
@@ -1463,7 +1494,7 @@ let heroScreen = 'intro';
 function setScreen(mode) {
   if (mode === heroScreen) { closeCfg(); return; }
   heroScreen = mode;
-  $$('.cfg-opt').forEach(o => o.setAttribute('aria-checked', String(o.dataset.mode === mode)));
+  $$('.cfg-opt[data-mode]').forEach(o => o.setAttribute('aria-checked', String(o.dataset.mode === mode)));
   $('.cfg-st').textContent = 'Screen: ' + mode;
   closeCfg();
   if (typeof holoPowerOn === 'function') holoPowerOn();          // quick CRT flicker between programs
@@ -1479,7 +1510,7 @@ function setScreen(mode) {
     : mode === 'slots' ? ['Slots! Three *M coins* pays 25x. No real money, just bragging rights.', 'Pull the lever, I mean, press *Spin*. House rules: Manzo always wins.'][Math.random() * 2 | 0]
     : 'Back to the classic. *Crafting interfaces*, as advertised.');
 }
-$$('.cfg-opt').forEach(o => o.addEventListener('click', () => setScreen(o.dataset.mode)));
+$$('.cfg-opt[data-mode]').forEach(o => o.addEventListener('click', () => setScreen(o.dataset.mode)));
 
 /* ---------- chiptune sound effects, synthesised on the fly (no audio files) ---------- */
 const sfx = (() => {
@@ -1589,11 +1620,12 @@ const PHOS = (() => {
 
 /* ---------- mini Manzo: a 1-bit desk hero you steer with W A S D (sprites generated in OpenArt) ---------- */
 (() => {
-  const hb = document.querySelector('.home-header'), cv = $('.dg-cv'), g = cv.getContext('2d'), bub = $('.dg-bubble'), hint = $('.wasd-hint');
+  const hb = document.querySelector('.home-header'), cv = $('.dg-cv'), g = cv.getContext('2d'), bub = $('.dg-bubble'), hint = $('.wasd-hint'), numHint = $('.num-hint');
   const TOUCH = matchMedia('(hover: none)').matches;
   const ORDER = ['idle0', 'idle1', 'walk0', 'walk1', 'walk2', 'walk3', 'climb0', 'climb1', 'climb2', 'jump', 'teeter0', 'teeter1', 'push', 'scratch', 'wave',
-    'fidle0', 'fidle1', 'fwalk0', 'fwalk1', 'fwalk2', 'fwalk3', 'bidle0', 'bidle1', 'bwalk0', 'bwalk1', 'bwalk2', 'bwalk3'];   // f: facing you, b: walking away
-  const CW = 40, CH = 52, AX = 20, AY = 50, F = {}; ORDER.forEach((k, i) => { F[k] = i; });
+    'fidle0', 'fidle1', 'fwalk0', 'fwalk1', 'fwalk2', 'fwalk3', 'bidle0', 'bidle1', 'bwalk0', 'bwalk1', 'bwalk2', 'bwalk3',   // f: facing you, b: walking away
+    'emo_happy', 'emo_sad', 'emo_angry', 'emo_laugh', 'emo_love', 'emo_shock', 'emo_dance', 'emo_sleepy'];   // keys 1-8
+  const CW = 48, CH = 64, AX = 24, AY = 62, F = {}; ORDER.forEach((k, i) => { F[k] = i; });
   // the desk, in 1920x1080 video pixels: walkable band, things on it (footprint + height), the WASD keys
   const FRONT = 955, BACK = 805, PX = 1.9;   // PX: video px per sprite pixel at the front of the desk
   const OBJ = [
@@ -1604,6 +1636,7 @@ const PHOS = (() => {
     {x0: 1625, x1: 1785, y0: 805, y1: 826, h: 6, name: 'floppy'},
     {x0: 1446, x1: 1596, y0: 800, y1: 824, h: 120, name: 'mug', say: ["That mug's way too tall to climb.", 'Nope, coffee mug. Too tall.']},
   ];
+  const NUMPAD = [1350, 846];   // right edge of the number pad, video pixels
   const KEYS = {w: [722, 833, 750, 842], a: [705, 843, 732, 852], s: [736, 843, 762, 852], d: [766, 843, 794, 852]};
   const SAY = {
     front: ["Whoa! That's the edge. I'll fall if I keep going.", 'Nope. Long way down from here.', "Edge of the desk! I'm not jumping."],
@@ -1654,7 +1687,10 @@ const PHOS = (() => {
       if (!auto || now > auto.until) auto = {x: XL() + Math.random() * (XR() - XL()), y: BACK + 10 + Math.random() * (FRONT - BACK - 15), until: now + 5000 + Math.random() * 4000, rest: now + 1200 + Math.random() * 2500};
       if (now > auto.rest) { const ax = auto.x - P.x, ay = auto.y - P.y; if (Math.abs(ax) > 8) dx = Math.sign(ax); if (Math.abs(ay) > 5) dy = Math.sign(ay); if (!dx && !dy) auto.until = 0; }
     } else if (dx || dy) auto = null;
-    if (P.lock > 0) { P.lock -= dt; if (P.st === 'climb') climbStep(dt); if (P.lock <= 0) P.st = 'idle'; return; }
+    if (P.lock > 0) { P.lock -= dt; if (P.st === 'climb') climbStep(dt);
+      if (P.vz || P.z > heightAt(P.x, P.y) + 0.5) { P.vz -= 900 * dt; P.z += P.vz * dt; const fl = heightAt(P.x, P.y); if (P.z <= fl) { P.z = fl; P.vz = 0; } }
+      if (P.st === 'emo_dance') P.dir = Math.floor(now / 280) % 2 ? 1 : -1;
+      if (P.lock <= 0) P.st = 'idle'; return; }
     if (P.z > heightAt(P.x, P.y) + 0.5 || P.vz) {   // falling or hopping
       P.vz -= 900 * dt; P.z += P.vz * dt; const floor = heightAt(P.x, P.y);
       if (P.z <= floor) { P.z = floor; P.vz = 0; }
@@ -1698,15 +1734,17 @@ const PHOS = (() => {
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     const away = scroll.scroll >= 8 || !heroCopyShown;
     cv.classList.toggle('off', away);
-    hint.classList.toggle('show', !away && !TOUCH && !used && innerWidth >= 700);
+    const steering = held.size > 0 || now - lastInput < 2500;   // back as soon as he's left alone for a moment
+    hint.classList.toggle('show', !away && !TOUCH && !steering && innerWidth >= 700);
+    numHint.classList.toggle('show', !away && !TOUCH && !steering && innerWidth >= 700);
     if (away) { bub.classList.remove('show'); drawn = ''; return; }
     geom();
-    if (!shown) { shown = true; P.st = 'wave'; P.lock = 1.4; say('hi', TOUCH ? "Hi! I'm mini Manzo." : 'Psst! Press W A S D to move me.', 3200); }
+    if (!shown) { shown = true; P.st = 'wave'; P.lock = 1.4; say('hi', TOUCH || document.documentElement.classList.contains('no-guides') ? "Hi! I'm mini Manzo." : 'Psst! Press W A S D to move me.', 3200); }
     step(dt, now);
     // chatter: nudge about W A S D until someone uses it, then random one-liners
     if (!nextChat) nextChat = now + 9000;
     if (now > nextChat && !bub.classList.contains('show') && P.lock <= 0 && P.st !== 'climb') {
-      const nudge = !used && !TOUCH;
+      const nudge = !used && !TOUCH && !document.documentElement.classList.contains('no-guides');
       say('chat', pick(nudge ? SAY.nudge : P.z >= 25 && Math.random() < 0.5 ? SAY.onKeys : SAY.idle), 3200);
       nextChat = now + (nudge ? 8000 + Math.random() * 5000 : 13000 + Math.random() * 9000);
     }
@@ -1726,7 +1764,19 @@ const PHOS = (() => {
     }
     // bubble and the WASD tag (widths measured once per text, not every frame)
     if (bub.classList.contains('show')) { if (!bubW) bubW = bub.offsetWidth; bub.style.transform = 'translate(' + Math.round(Math.min(W - bubW / 2 - 8, Math.max(bubW / 2 + 8, sx))) + 'px,' + Math.round(sy - 46 * px) + 'px) translate(-50%,-100%)'; }
+    if (numHint.classList.contains('show')) numHint.style.transform = 'translate(' + Math.round(ox + NUMPAD[0] * s - 2) + 'px,' + Math.round(oy + NUMPAD[1] * s - 4) + 'px)';   // arrow tip on the number pad
     if (hint.classList.contains('show')) { if (!hintW) hintW = hint.offsetWidth; const [ax, , , ay] = KEYS.a; hint.style.transform = 'translate(' + Math.round(ox + ax * s + 4 - hintW) + 'px,' + Math.round(oy + ay * s - 4) + 'px)'; }
+  }
+  const EMO = [
+    ['happy', ['Best. Day. Ever!', 'Wheee! Everything is great!']], ['sad', ["Somebody closed my favourite tab.", "*sniff* The coffee went cold."]],
+    ['angry', ['Who put a semicolon there?!', 'Grr. Merge conflict.']], ['laugh', ['HA! Good one.', "I'm crying. Pixel tears."]],
+    ['love', ['I love this portfolio. Totally not biased.', 'Hearts! Hire Manzo!']], ['shock', ['WHAT?! 40+ projects?!', 'Did that mug just move?']],
+    ['dance', ['Boot Sequence is my jam!', 'Check out these 1-bit moves.']], ['sleepy', ['Five more minutes...', 'Zzz... compiling dreams...']],
+  ];
+  function emote(n) {
+    const [name, lines] = EMO[n]; P.face = ''; P.st = 'emo_' + name; P.lock = 2.2; P.climb = null;
+    if (name === 'happy' && P.z <= heightAt(P.x, P.y) + 0.5) P.vz = 230;   // a little jump for joy
+    said['emo' + n] = 0; say('emo' + n, pick(lines), 2200);
   }
   const POKE = ['Hey! That tickles.', "Personal space, please. I'm 44 pixels tall.", 'Boop received.', "I'm not a button! ...am I?", 'Poke me again and I walk off the desk. Kidding. Please don\'t.'];
   window.__dgPoke = (vx, vy) => {   // vx, vy in video pixels; true when the click landed on him
@@ -1736,7 +1786,11 @@ const PHOS = (() => {
     return true;
   };
   addEventListener('keydown', e => {
-    const k = e.key.toLowerCase(); if (!KEYS[k] || e.ctrlKey || e.metaKey || e.altKey || scroll.scroll >= 8) return;
+    const k = e.key.toLowerCase();
+    if (/^[1-8]$/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey && scroll.scroll < 8 && !(e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) {
+      if (!e.repeat) { emote(+k - 1); lastInput = performance.now(); auto = null; } return;
+    }
+    if (!KEYS[k] || e.ctrlKey || e.metaKey || e.altKey || scroll.scroll >= 8) return;
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
     held.add(k); if (!used) { used = true; nextChat = performance.now() + 2500; say('yay', pick(SAY.firstMove), 2000); if (window.__maxOnce) setTimeout(() => window.__maxOnce('mini', 'You found *mini Manzo*! Careful, he\'s scared of edges. And mugs.', 'excited'), 1200); } lastInput = performance.now(); auto = null;
   });
@@ -3663,7 +3717,7 @@ function initOffice(root, opts = {}) {
   /* ----- window controls ----- */
   var placeReady = false;
   const ss = {get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} }};
-  let minimized = ss.get('byte-min') === '1', quiet = false;   // Max starts open on every visit; minimizing lasts for this visit only
+  let minimized = ss.get('byte-min') !== '0', quiet = false;   // Max starts minimized (out of the hero's way); opening him lasts for this visit
   const applyMin = () => { bot.classList.toggle('min', minimized); if (!minimized) { task.classList.remove('ping'); requestAnimationFrame(sizeFace); } requestAnimationFrame(() => { if (placeReady) place(); }); };
   applyMin();
   $$('[data-bot]', bot).forEach(b => b.addEventListener('click', () => {
@@ -3966,6 +4020,10 @@ window.__phosphor = {scroll, get state() { return heroState; }, get P() { return
           <button class="cfg-opt" type="button" role="radio" aria-checked="false" data-mode="photo"><span class="bx" aria-hidden="true"></span><span class="t">View me</span><span class="d">manzo.jpg</span></button>
           <button class="cfg-opt" type="button" role="radio" aria-checked="false" data-mode="about"><span class="bx" aria-hidden="true"></span><span class="t">About me</span><span class="d">about.txt</span></button>
           <button class="cfg-opt" type="button" role="radio" aria-checked="false" data-mode="slots"><span class="bx" aria-hidden="true"></span><span class="t">Slot machine</span><span class="d">slots.exe</span></button>
+        </div>
+        <div class="np-body cfg-more">
+          <p class="np-cmd" aria-hidden="true"><span class="p">C:\MANZO&gt;</span> set guides</p>
+          <button class="cfg-opt cfg-tog" type="button" role="switch" aria-checked="true"><span class="bx" aria-hidden="true"></span><span class="t">Guides</span><span class="d">on</span></button>
         </div>
         <div class="np-status"><span class="cfg-st">Screen: intro</span><span>Esc to close</span></div>
       </div>
