@@ -1728,6 +1728,13 @@ const PHOS = (() => {
     if (bub.classList.contains('show')) { if (!bubW) bubW = bub.offsetWidth; bub.style.transform = 'translate(' + Math.round(Math.min(W - bubW / 2 - 8, Math.max(bubW / 2 + 8, sx))) + 'px,' + Math.round(sy - 46 * px) + 'px) translate(-50%,-100%)'; }
     if (hint.classList.contains('show')) { if (!hintW) hintW = hint.offsetWidth; const [ax, , , ay] = KEYS.a; hint.style.transform = 'translate(' + Math.round(ox + ax * s + 4 - hintW) + 'px,' + Math.round(oy + ay * s - 4) + 'px)'; }
   }
+  const POKE = ['Hey! That tickles.', "Personal space, please. I'm 44 pixels tall.", 'Boop received.', "I'm not a button! ...am I?", 'Poke me again and I walk off the desk. Kidding. Please don\'t.'];
+  window.__dgPoke = (vx, vy) => {   // vx, vy in video pixels; true when the click landed on him
+    const depth = 0.82 + 0.18 * (P.y - BACK) / (FRONT - BACK), w = 16 * PX * depth, h = 48 * PX * depth, fy = P.y - P.z;
+    if (Math.abs(vx - P.x) > w || vy > fy + 4 || vy < fy - h) return false;
+    said.poke = 0; say('poke', pick(POKE), 2000); if (P.lock <= 0) { P.face = ''; P.st = Math.random() < 0.5 ? 'wave' : 'scratch'; P.lock = 0.9; }
+    return true;
+  };
   addEventListener('keydown', e => {
     const k = e.key.toLowerCase(); if (!KEYS[k] || e.ctrlKey || e.metaKey || e.altKey || scroll.scroll >= 8) return;
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
@@ -1736,6 +1743,53 @@ const PHOS = (() => {
   addEventListener('keyup', e => { held.delete(e.key.toLowerCase()); });
   addEventListener('blur', () => held.clear());
   requestAnimationFrame(loop);
+})();
+
+/* ---------- click anything on the desk: the monitor has an opinion about it ---------- */
+(() => {
+  const area = $('.home-click'), msg = $('.pw-msg'), cmd = $('.pw-cmd', msg), big = $('.pw-big', msg), sub = $('.pw-sub', msg);
+  // hit boxes in 1920x1080 video pixels, smallest things first
+  const THINGS = [
+    {id: 'mug', label: 'coffee mug', box: [1400, 690, 1562, 812], say: [['Coffee: 0%', 'This mug has been empty since 1987. Manzo runs on vibes now.'], ['Steam detected', 'Do not pour on keyboard. Again.'], ['Fuel tank', 'Every pixel on this site cost one cup. Do the math.']]},
+    {id: 'pliers', label: 'toolkit', box: [1440, 830, 1700, 905], say: [['Pliers', 'For hardware fixes. Software fixes take coffee instead.'], ['Toolkit', 'Screwdriver, pliers, Figma. All the essentials.']]},
+    {id: 'floppies', label: 'floppy disks', box: [315, 800, 545, 925], say: [['1.44 MB', 'Holds one small website. Manzo would need about 400 of these.'], ['Floppy disks', 'Backup of the backup. The label says DO NOT ERASE. In pen.']]},
+    {id: 'keyboard', label: 'keyboard', box: [600, 800, 1385, 905], say: [['Keyboard', 'Beige, loud, legendary. Try W A S D. Someone small lives on this desk.'], ['clack clack', '40+ projects were typed on keys like these. Mostly the backspace.']]},
+    {id: 'cables', label: 'cables', box: [440, 735, 710, 805], say: [['Cable spaghetti', 'Every cable is plugged into something. Nobody knows what.'], ['Do not pull', 'One of these powers the whole portfolio. Probably.']]},
+    {id: 'glass', label: 'the screen', box: [701, 241, 1220, 645], say: [['Tap tap', 'Yes, this is a screen. Try the gear, top right.'], ['Smudge detected', 'Fingerprints on a CRT. Bold move. Try the gear instead.']]},
+    {id: 'monitor', label: 'monitor', box: [655, 195, 1270, 760], say: [['Hey, that tickles', "You're poking the bezel. The good stuff is behind the glass."], ['Monitor: 14 inch', 'CRT, 60 Hz, 100% charm. Try the buttons under the screen.']]},
+    {id: 'lamp', label: 'desk lamp', box: [1700, 200, 1920, 470], say: [['Lamp: ON', 'Mood lighting by design. The monitor needed a dramatic entrance.'], ['Click. Nothing.', 'This lamp is load-bearing. Turning it off would end the aesthetic.'], ['1 bulb, 60 watts', 'Brighter than my error messages. Warmer too.']]},
+    {id: 'pc', label: 'PC tower', box: [1460, 318, 1800, 800], say: [['Tower PC', 'Pentium inside. Ambition outside.'], ['Fan speed: high', "It renders 3D websites. It's tired. Let it rest."], ['Turbo button', "Pressed since 1994. Still doesn't know what it does."]]},
+    {id: 'lamp', label: 'desk lamp', box: [370, 180, 620, 720], say: null},
+    {id: 'scope', label: 'oscilloscope', box: [0, 470, 400, 740], say: [['Signal: strong', 'Measuring the vibes. Readings are off the charts.'], ['Oscilloscope', 'Nobody knows why it is here. It came with the desk.']]},
+    {id: 'desk', label: 'desk', box: [0, 760, 1920, 1000], say: [['Desk', 'Solid wood. Or a very convincing laminate.'], ['Clean desk policy', 'Violated daily. Creativity needs clutter.']]},
+  ];
+  const lines = {}; THINGS.forEach(t => { if (t.say) lines[t.id] = t.say; });
+  const turn = {};
+  const toVideo = e => { const hb = document.querySelector('.home-header'), W = hb.clientWidth, H = hb.clientHeight, s = Math.max(W / 1920, H / 1080);
+    return [(e.clientX - (W - 1920 * s) / 2) / s, (e.clientY - (H - 1080 * s) / 2) / s]; };
+  const hit = (x, y) => THINGS.find(t => x >= t.box[0] && x <= t.box[2] && y >= t.box[1] && y <= t.box[3]);
+  let over = null, t1 = 0;
+  const cursorText = $('.cursor-text');
+  area.addEventListener('pointermove', e => {
+    if (scroll.scroll >= 8) return;
+    const [x, y] = toVideo(e), t = hit(x, y), id = t ? t.label : null;
+    if (id === over) return; over = id;
+    area.style.cursor = t ? 'pointer' : '';
+    if (cursorText) cursorText.textContent = t ? 'Inspect: ' + t.label : 'Scroll to enter';
+  });
+  area.addEventListener('pointerleave', () => { over = null; });
+  area.addEventListener('click', e => {
+    if (scroll.scroll >= 8) return;
+    const [x, y] = toVideo(e);
+    if (window.__dgPoke && window.__dgPoke(x, y)) return;   // that was mini Manzo
+    const t = hit(x, y); if (!t) return;
+    const pool = lines[t.id], k = (turn[t.id] = ((turn[t.id] ?? (Math.random() * pool.length | 0)) + 1) % pool.length), [a, b] = pool[k];
+    clearTimeout(t1);
+    cmd.innerHTML = '<span class="gt">C:\\MANZO&gt;</span> inspect ' + t.id + '.obj';
+    sub.textContent = b; msg.hidden = false; holoPowerOn(); if (typeof sfx !== 'undefined') sfx.click();
+    if (REDUCED) big.textContent = a; else { big.textContent = ''; gsap.to(big, {duration: 0.5, overwrite: true, scrambleText: {text: a, chars: SCR, speed: 1}}); }
+    t1 = setTimeout(() => { msg.hidden = true; holoPowerOn(); }, 3500);
+  });
 })();
 
 /* ---------- About me: three pages, each with a 1-bit LCD scene ---------- */
@@ -1887,7 +1941,7 @@ const aboutPages = (() => {
     copy.classList.remove('pw-down'); void copy.offsetWidth; if (!REDUCED) copy.classList.add('pw-down');
     t1 = setTimeout(() => {   // the screen collapses to a dot ... and comes straight back with a word
       copy.classList.remove('pw-down'); led.style.opacity = '';
-      sub.textContent = b; msg.hidden = false; holoPowerOn();
+      $('.pw-cmd', msg).innerHTML = '<span class="gt">C:\\MANZO&gt;</span> shutdown /now'; sub.textContent = b; msg.hidden = false; holoPowerOn();
       if (REDUCED) big.textContent = a; else { big.textContent = ''; gsap.to(big, {duration: 0.6, overwrite: true, scrambleText: {text: a, chars: SCR, speed: 1}}); }
       t2 = setTimeout(() => { msg.hidden = true; holoPowerOn(); }, 4000);
     }, REDUCED ? 0 : 240);
