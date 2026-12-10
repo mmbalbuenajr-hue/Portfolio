@@ -1670,7 +1670,7 @@ const PHOS = (() => {
     if (rise <= 1.5) { P.x = nx; P.y = ny; }   // level or stepping down (he falls the rest)
     else if (rise <= 13) { P.x = nx; P.y = ny; P.vz = 160; P.z += 2; }   // little hop up
     else { const o = objAt(nx, ny);
-      if (o && o.climb && rise <= 40) { P.face = ''; P.st = 'climb'; P.lock = 0.85; P.climb = {x0: P.x, y0: P.y, z0: P.z, x1: nx + dx * 10, y1: ny + dy * 6, z1: th, t: 0}; if (o.name === 'keyboard') say('up', pick(SAY.up), 1500); if (o.name === 'keyboard') setTimeout(() => { if (P.z >= 25) say('top', SAY.top, 1800); }, 2600); return; }
+      if (o && o.climb && rise <= 40) { P.face = ''; P.st = 'climb'; P.lock = 0.85; P.climb = {x0: P.x, y0: P.y, z0: P.z, x1: nx + dx * 10, y1: ny + dy * 6, z1: th, t: 0}; if (o.name === 'keyboard') { say('up', pick(SAY.up), 1500); if (window.__maxOnce && used) setTimeout(() => window.__maxOnce('kb', 'He\'s on the *keyboard*! If he types gibberish, that\'s on you.', 'happy'), 900); } if (o.name === 'keyboard') setTimeout(() => { if (P.z >= 25) say('top', SAY.top, 1800); }, 2600); return; }
       return blocked('push', o ? o.name : 'tall', o && o.say ? pick(o.say) : "Too tall to climb.");
     }
     P.st = P.z > heightAt(P.x, P.y) + 0.5 ? 'jump' : 'walk';
@@ -1680,6 +1680,7 @@ const PHOS = (() => {
     P.x = c.x0 + (c.x1 - c.x0) * Math.min(1, k * 1.4); P.y = c.y0 + (c.y1 - c.y0) * k; P.z = c.z0 + (c.z1 - c.z0) * lift;
   }
   function blocked(pose, key, text) {
+    if (pose === 'teeter' && used && window.__maxOnce) setTimeout(() => window.__maxOnce('edge', 'Whoa, *careful*! That desk is taller than it looks.', 'wide'), 700);
     if (pose === 'push' && key.startsWith('back')) { P.st = 'idle'; P.face = 'b'; P.lock = 0.45; say(key, text); if (auto) auto.until = 0; return; }   // nose to the monitor
     P.face = ''; P.st = pose; P.lock = pose === 'teeter' ? 0.7 : 0.45; say(key, text);
     if (auto) auto.until = 0;   // the wanderer picks somewhere else
@@ -1730,7 +1731,7 @@ const PHOS = (() => {
   addEventListener('keydown', e => {
     const k = e.key.toLowerCase(); if (!KEYS[k] || e.ctrlKey || e.metaKey || e.altKey || scroll.scroll >= 8) return;
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
-    held.add(k); if (!used) { used = true; nextChat = performance.now() + 2500; say('yay', pick(SAY.firstMove), 2000); } lastInput = performance.now(); auto = null;
+    held.add(k); if (!used) { used = true; nextChat = performance.now() + 2500; say('yay', pick(SAY.firstMove), 2000); if (window.__maxOnce) setTimeout(() => window.__maxOnce('mini', 'You found *mini Manzo*! Careful, he\'s scared of edges. And mugs.', 'excited'), 1200); } lastInput = performance.now(); auto = null;
   });
   addEventListener('keyup', e => { held.delete(e.key.toLowerCase()); });
   addEventListener('blur', () => held.clear());
@@ -1881,6 +1882,7 @@ const aboutPages = (() => {
     clearTimeout(t1); clearTimeout(t2);
     const [a, b] = LINES[n++ % LINES.length];
     if (typeof sfx !== 'undefined') sfx.lose();
+    if (window.__maxSay && Math.random() < 0.6) setTimeout(() => window.__maxSay(['Did you just try to *turn off* the monitor? Rude.', 'That button\'s decorative. Like my eyebrows.', 'Hey! I live in there. Sort of. *Don\'t*.', 'Power button pressed. Power button *ignored*.', 'Nice try. This portfolio runs on *spite* and good design.'][Math.random() * 5 | 0], 'wide'), 600);
     led.style.opacity = '0';
     copy.classList.remove('pw-down'); void copy.offsetWidth; if (!REDUCED) copy.classList.add('pw-down');
     t1 = setTimeout(() => {   // the screen collapses to a dot ... and comes straight back with a word
@@ -3296,7 +3298,7 @@ function initOffice(root, opts = {}) {
 
   $$('[data-t]', el).forEach(b => b.addEventListener('click', () => {
     const a = b.dataset.t;
-    if (a === 'play') playing ? pause() : play();
+    if (a === 'play') { if (playing) { pause(); store.set('tunes-auto', '0'); } else { play(); store.set('tunes-auto', '1'); } }   // remember a pause for next visit
     if (a === 'next') go(1); if (a === 'prev') go(pos() > 3 ? 0 : -1);
     if (a === 'min') { el.classList.add('min'); store.set('tunes-min', '1'); syncOpen(); }
     if (a === 'max') { el.classList.remove('min'); store.set('tunes-min', '0'); syncOpen(); }
@@ -3307,6 +3309,18 @@ function initOffice(root, opts = {}) {
   vol.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setVol(volume + 1); if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setVol(volume - 1); });
 
   load(+(store.get('tunes-idx') || 0) || 0);
+  // music is on by default: browsers only allow sound after a click, tap or key press, so it starts on the first one
+  if (store.get('tunes-auto') !== '0') {
+    const EV = ['pointerdown', 'keydown', 'touchend'];
+    const start = e => {
+      if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'Escape'].includes(e.key)) return;
+      EV.forEach(t => removeEventListener(t, start, true));
+      if (playing || (e.target.closest && e.target.closest('#tunes'))) return;   // they reached for the player themselves
+      play();
+      if (window.__maxOnce) setTimeout(() => window.__maxOnce('music', 'Music on! *' + TRACKS[idx].title + '*, made live in your browser. The player\'s bottom left if you need quiet.', 'happy'), 900);
+    };
+    EV.forEach(t => addEventListener(t, start, {capture: true, passive: true}));
+  }
   if (store.get('tunes-min') !== '0') el.classList.add('min');      // starts minimized unless the visitor opened it before
   // on phones the open player spans the width, so Max moves up above it
   function syncOpen() { const open = !el.classList.contains('min'); document.documentElement.classList.toggle('tunes-open', open); if (open) requestAnimationFrame(() => document.documentElement.style.setProperty('--tunesH', el.offsetHeight + 'px')); }
@@ -3470,6 +3484,16 @@ function initOffice(root, opts = {}) {
       'Need a soundtrack? The *music player* is bottom left. I recommend track two.',
       'Designer *and* developer. It\'s like finding a cat that also does your taxes.',
       'Memory test: 640K OK. Personality: *off the charts*.',
+      'See the *gear* on the monitor? Click it. The screen does tricks: a portrait, an about page, even a *slot machine*.',
+      'Try *View me* in the gear menu, then hover the screen. The ASCII clears up into an actual human.',
+      'The *slot machine* pays in bragging rights. Three Manzos is the jackpot. Coincidence? No.',
+      'That little button bottom-left of the monitor changes the *screen colour*. Amber, green, blue, white. Retro buffet.',
+      'Don\'t press the *power button*. Or do. He doesn\'t turn off. Neither do I.',
+      'There\'s a tiny guy on the desk. *Mini Manzo*. Press *W A S D* and he\'s yours.',
+      'Mini Manzo can climb the *keyboard*. He can\'t climb the mug. We\'ve talked about it.',
+      '*About me* has three pages. Page two is hobbies: sports and video games. Explains the slot machine.',
+      'Music is on. Little *chiptunes* made live in your browser. No files, just math that sings.',
+      'The *résumé* button up top downloads the real thing. Three pages, no fluff. Okay, a little fluff.',
     ],
     offer: [
       '*5+ years* of design. That\'s like 35 in robot years. I did the math. Badly.',
@@ -3494,6 +3518,8 @@ function initOffice(root, opts = {}) {
       'Don\'t sleep on the *ads tab*. Scroll-stoppers, every one.',
       'Pro tip: the arrows open the live site in a new tab. You\'re welcome.',
       'Can\'t decide? Start with *Immersive 3D*. That\'s where he shows off. Loudly.',
+      '*Leapify* is new in Web & mobile apps. An AI ad platform. Very shiny.',
+      'Switch between *Grid* and *3D hall* up top. The hall has torches. Atmosphere matters.',
     ],
     skills: [
       'Six workers, one studio. Spoiler: they\'re all *Manzo*.',
@@ -3506,6 +3532,8 @@ function initOffice(root, opts = {}) {
       'Ads in Figma, Photoshop, Illustrator *and* Canva. Full toolbox, no rust.',
       'OpenArt, Midjourney, Google Flow, Meshy. He has an *AI crew*. I\'m the cute one.',
       'Hover a role under the office and they\'ll tell you what they do.',
+      'Hover a role card and that Manzo *jumps and says hi*. Six outfits, one guy, zero clones. Probably.',
+      'The office runs on coffee, pixel art and a server rack that blinks for no reason.',
     ],
     faq: [
       'FAQ time. Open one and watch the tiny computer do tiny things.',
@@ -3524,6 +3552,8 @@ function initOffice(root, opts = {}) {
       'You scrolled the whole thing. I\'m so proud. Now *say hi*.',
       'One email gets you a designer *and* a developer. Two for one. Sort of.',
       'He\'s based in the *Philippines*, working with teams in the US, AU, SG and NZ.',
+      'Still deciding? Grab the *résumé* up top. Then come back and say hi. I\'ll wait.',
+      'Won the slot machine? Then you\'re *ready to work with him*. The machine has spoken.',
     ],
   };
   const FILTER = {
@@ -3550,7 +3580,8 @@ function initOffice(root, opts = {}) {
   ];
   const ART_LINES = ['*{n}*: {k}. Click to see it big. Bigger is better.', '*{n}*. Built to stop thumbs mid-scroll.', 'That\'s *{n}*. Zoom in, the details are chef\'s kiss.'];
   const IDLE_LINES = {
-    hero: ['Psst. *Scroll down*. The machine is lonely.', 'Still there? I can hear the fan spinning.', 'I could stare at this desk all day. But the good stuff is *below*.'],
+    hero: ['Psst. *Scroll down*. The machine is lonely.', 'Still there? I can hear the fan spinning.', 'I could stare at this desk all day. But the good stuff is *below*.',
+      'Bored? Steer *mini Manzo* with W A S D. Walk him to the edge. He hates that.', 'Click the *gear* and pick Slot machine. I\'ll cheer.', 'Try the *power button*. I dare you.', 'Change the *screen colour*. Green makes me feel like a hacker.'],
     rest: ['Still there? *Selected work* is where the magic lives.', 'Taking a break? I\'ll keep the screen warm.', 'If you\'re reading every word, he\'d *love to hear from you*.', 'Idle detected. Launching *screensaver.exe*... kidding. Or am I.'],
   };
   const FORM_LINES = ['Writing to Manzo? Love that. I\'ll look away.', 'Tell him what you\'re building. Big, small, weird: all welcome.', 'Don\'t mind me. Just a robot. Not reading. Definitely not reading.'];
@@ -3577,14 +3608,15 @@ function initOffice(root, opts = {}) {
 
   /* ----- window controls ----- */
   var placeReady = false;
-  let minimized = store.get('byte-min') === '1' || (narrow && store.get('byte-min') === null), quiet = false;
+  const ss = {get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} }};
+  let minimized = ss.get('byte-min') === '1', quiet = false;   // Max starts open on every visit; minimizing lasts for this visit only
   const applyMin = () => { bot.classList.toggle('min', minimized); if (!minimized) { task.classList.remove('ping'); requestAnimationFrame(sizeFace); } requestAnimationFrame(() => { if (placeReady) place(); }); };
   applyMin();
   $$('[data-bot]', bot).forEach(b => b.addEventListener('click', () => {
     const a = b.dataset.bot;
-    if (a === 'min' || a === 'close') { minimized = true; quiet = a === 'close'; store.set('byte-min', '1'); applyMin(); if (a === 'close') dock(false); }
+    if (a === 'min' || a === 'close') { minimized = true; quiet = a === 'close'; ss.set('byte-min', '1'); applyMin(); if (a === 'close') dock(false); }
     if (a === 'dock') dock(true);
-    if (a === 'restore') { minimized = false; quiet = false; store.set('byte-min', '0'); applyMin(); if (pending) { const q = pending; pending = null; setTimeout(() => say(q.msg, q.mood), 150); } else { setEmo('excited'); nextEmo = 2; } }
+    if (a === 'restore') { minimized = false; quiet = false; ss.set('byte-min', '0'); applyMin(); if (pending) { const q = pending; pending = null; setTimeout(() => say(q.msg, q.mood), 150); } else { setEmo('excited'); nextEmo = 2; } }
   }));
   addEventListener('resize', () => requestAnimationFrame(sizeFace));
   /* ----- drag the window by its title bar; the corner button (and ×) send it home ----- */
@@ -3634,6 +3666,8 @@ function initOffice(root, opts = {}) {
 
 
   window.__maxSay = (m, mood) => say(m, mood || 'happy', true);
+  const once = {}; window.__maxOnce = (k, m, mood) => { if (once[k]) return; once[k] = 1; say(m, mood || 'happy', true); };   // one-off reactions
+  setTimeout(() => { if (document.documentElement.classList.contains('lite')) window.__maxOnce('lite', 'Running in *lite mode* so your computer stays cool. Same site, a little less sparkle.', 'relaxed'); }, 16000);
   const cvBtn = $('.resume-btn');
   if (cvBtn) cvBtn.addEventListener('click', () => say(draw('cv', ['Résumé downloading. *Three pages*, zero fluff. Well, a little fluff.', 'Good call. It\'s all in there: *5+ years*, 40+ projects.', 'Downloading... Tell him Max sent you.']), 'happy', true));
   /* ----- events worth reacting to ----- */
@@ -3675,7 +3709,7 @@ function initOffice(root, opts = {}) {
       if (s2 !== section) { section = s2; secSince = now; stEl.textContent = 'MAX v1.0 · ' + LABEL[section]; }
       else if (now - secSince > 350 && (!saidIn[section] || now - saidIn[section] > 16000) && !talking && now - lastTalk > 2200) { saidIn[section] = now; say(pick(section), Math.random() < 0.5 ? 'happy' : 'proud'); }
       else if (!talking && now - lastTalk > 11000 && now - secSince > 4000) { saidIn[section] = now; say(pick(section), 'happy'); }
-      if (!talking && now - lastMove > 16000 && now - lastTalk > 16000) { say(draw(heroState === 'done' ? 'idle' : 'idleh', heroState === 'done' ? IDLE_LINES.rest : IDLE_LINES.hero), 'bored'); }
+      if (!talking && now - lastMove > 11000 && now - lastTalk > 11000) { say(draw(heroState === 'done' ? 'idle' : 'idleh', heroState === 'done' ? IDLE_LINES.rest : IDLE_LINES.hero), 'bored'); }
       const d = new Date(); clockEl.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     }
     // face
