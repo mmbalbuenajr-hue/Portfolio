@@ -378,12 +378,28 @@ button,input,textarea{font-family:inherit}
 @keyframes hintPoke{50%{translate:-3px 3px}}
 @keyframes hintPokeL{50%{translate:3px 3px}}
 .cfg-hint.gone{display:none}
+.wasd-hint{align-items:flex-start}
+.wasd-hint .ch-t{order:1;transform:rotate(-14deg);transform-origin:100% 0}
+.wasd-hint .ch-ar{order:2;margin:-6px 0 0;transform:rotate(180deg);animation-name:hintPokeUR}
+@keyframes hintPokeUR{50%{translate:3px -3px}}
+/* mini Manzo on the desk */
+.lite .grain,.lite .fx-grain,.lite .crt-bg::after,.lite .crt-flicker,.lite .fx-band,.lite .fx-flicker,.lite .holo::before{animation:none!important}
+.lite .fx-band,.lite .fx-flicker,.lite .scr-tex .static,.lite .scr-tex .roll{display:none}
+.lite .crt-bg::after,.lite .scr-tex .mask{mix-blend-mode:normal}
+.lite .con-copy,.lite .dive-term{animation:none}
+.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.dg-cv{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;transition:opacity .25s}
+.dg-cv.off{opacity:0}
+.dg-bubble{position:absolute;z-index:9;left:0;top:0;max-width:230px;padding:6px 10px 5px;border:1.5px solid var(--ph-hi);border-radius:4px;background:rgba(14,9,6,.9);color:var(--ph-hi);font:400 calc(15px * var(--fz))/1.15 "VT323",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;text-align:center;text-shadow:0 0 5px rgba(var(--ph-rgb),.6);box-shadow:0 0 12px rgba(var(--ph-rgb),.35);pointer-events:none;opacity:0;transition:opacity .2s steps(2)}
+.dg-bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;margin-left:-5px;border-right:1.5px solid var(--ph-hi);border-bottom:1.5px solid var(--ph-hi);background:rgba(14,9,6,.95);transform:rotate(45deg)}
+.dg-bubble.show{opacity:1}
+
 .ph-hint .ch-t{order:1;transform:rotate(14deg);transform-origin:100% 100%}
 .ph-hint .ch-ar{order:2;transform:scaleX(-1);animation-name:hintPokeL}
 .ph-hint.ph-r .ch-t{order:2;transform:rotate(-14deg);transform-origin:0 100%}
 .ph-hint.ph-r .ch-ar{order:1;transform:none;animation-name:hintPoke}
 @media (prefers-reduced-motion:reduce){.cfg-hint .ch-t,.cfg-hint .ch-ar{animation:none}}
-.cfg-btn{position:absolute;z-index:8;top:calc(var(--sh) * .16);right:calc(var(--sw) * .075);display:grid;place-items:center;width:calc(var(--sw) * .052);height:calc(var(--sw) * .052);min-width:24px;min-height:24px;padding:0;border:1px solid rgba(var(--ph-rgb),.45);border-radius:3px;background:rgba(var(--ph-rgb),.06);color:var(--ph);cursor:pointer;pointer-events:auto;filter:drop-shadow(0 0 3px rgba(var(--ph-rgb),.55));transition:color .15s,background .15s,border-color .15s}
+.cfg-btn{position:absolute;z-index:8;top:calc(var(--sh) * .104);right:calc(var(--sw) * .081);display:grid;place-items:center;width:calc(var(--sw) * .052);height:calc(var(--sw) * .052);min-width:24px;min-height:24px;padding:0;border:1px solid rgba(var(--ph-rgb),.45);border-radius:3px;background:rgba(var(--ph-rgb),.06);color:var(--ph);cursor:pointer;pointer-events:auto;filter:drop-shadow(0 0 3px rgba(var(--ph-rgb),.55));transition:color .15s,background .15s,border-color .15s}
 .cfg-btn svg{width:55%;height:55%;shape-rendering:crispEdges;transition:transform .4s steps(4)}
 .cfg-btn:hover,.cfg-btn:focus-visible,.cfg-btn[aria-expanded=true]{background:var(--ph);border-color:var(--ph);color:var(--ph-ink);outline:0}
 .cfg-btn:hover svg,.cfg-btn[aria-expanded=true] svg{transform:rotate(90deg)}
@@ -795,12 +811,14 @@ a,a *,button,button *,summary,summary *,label,.card,.card *,[role=button]{cursor
 <!-- hero overlay -->
 <section class="home-header" aria-label="Intro">
   <div class="overlay-video-loop">
-    <video id="header-home-loop" src="assets/hero-loop.mp4" poster="assets/hero-poster.webp" muted loop playsinline autoplay preload="auto"></video>
+    <video id="header-home-loop" src="assets/hero-loop-720.mp4" poster="assets/hero-poster.webp" muted loop playsinline autoplay preload="auto"></video>
     <div class="grain"></div>
   </div>
   <div class="home-click" data-cursor-bubble-text="Scroll to enter"></div>
   <button class="ph-btn" type="button" aria-label="Change screen colour"><span class="ph-sw" aria-hidden="true"><i data-k="amber"></i><i data-k="green"></i><i data-k="blue"></i><i data-k="white"></i></span><span class="ph-tip">Colour</span></button>
   <span class="ph-led" aria-hidden="true"></span>
+  <canvas class="dg-cv" aria-hidden="true"></canvas>
+  <div class="dg-bubble" role="status" aria-live="polite"></div>
   <button class="ph-btn pw-btn" type="button" aria-label="Power"><svg class="pw-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7H7zM4 3h2v2H4zM10 3h2v2h-2zM2 5h2v2H2zM12 5h2v2h-2zM2 7h2v3H2zM12 7h2v3h-2zM3 10h2v2H3zM11 10h2v2h-2zM5 12h6v2H5z" fill="currentColor"/></svg><span class="ph-tip">Power</span></button>
   <div class="console" id="console">
     <div class="scr" id="scr" aria-hidden="true"></div>
@@ -872,6 +890,7 @@ a,a *,button,button *,summary,summary *,label,.card,.card *,[role=button]{cursor
   </div>
   <div class="cfg-hint" aria-hidden="true"><span class="ch-t">Click me!</span><svg class="ch-ar" viewBox="0 0 14 14"><path d="M12 0h2v2h-2zM10 2h2v2h-2zM8 4h2v2H8zM6 6h2v2H6zM4 8h2v2H4zM0 6h2v6h6v2H0z" fill="currentColor"/></svg></div>
   <div class="cfg-hint ph-hint" aria-hidden="true"><span class="ch-t">Change color!</span><svg class="ch-ar" viewBox="0 0 14 14"><path d="M12 0h2v2h-2zM10 2h2v2h-2zM8 4h2v2H8zM6 6h2v2H6zM4 8h2v2H4zM0 6h2v6h6v2H0z" fill="currentColor"/></svg></div>
+  <div class="cfg-hint wasd-hint" aria-hidden="true"><span class="ch-t">Press WASD!</span><svg class="ch-ar" viewBox="0 0 14 14"><path d="M12 0h2v2h-2zM10 2h2v2h-2zM8 4h2v2H8zM6 6h2v2H6zM4 8h2v2H4zM0 6h2v6h6v2H0z" fill="currentColor"/></svg></div>
   <div class="hero-line home-header-row-corner-text"></div>
   <div class="transition-wrap"><video id="header-home-transition" muted playsinline preload="auto"></video><div class="transition-shade"></div></div>
 </section>
@@ -1089,6 +1108,16 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// LITE: lighter effects for low-end machines (few cores, little memory, data saver, or ?lite in the address)
+const LITE = (() => { try { const q = new URLSearchParams(location.search); if (q.has('lite')) return q.get('lite') !== '0'; } catch (e) {}
+  const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8, sd = navigator.connection && navigator.connection.saveData;
+  return c <= 4 || m <= 4 || !!sd; })();
+if (LITE) document.documentElement.classList.add('lite');
+const isLite = () => document.documentElement.classList.contains('lite');
+// a slow machine that slipped past the check gets lite effects too, once the hero has settled
+setTimeout(() => { if (isLite() || document.hidden) return; const ft = []; let l = 0;
+  const f = t => { if (l) ft.push(t - l); l = t; if (ft.length < 90) requestAnimationFrame(f); else { ft.sort((a, b) => a - b); if (ft[45] > 26) document.documentElement.classList.add('lite'); } };
+  requestAnimationFrame(f); }, 6000);
 const SCR = '01';
 gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin);
 history.scrollRestoration = 'manual';
@@ -1135,6 +1164,11 @@ scroll.stop();
 
 /* ---------- hero CRT boot text sits on the CRT screen of the video ---------- */
 const loopVid = $('#header-home-loop'), boot = $('#crt-boot');
+{ // pick the lightest hero video that still looks sharp on this screen (decoding full HD costs low-end machines dearly)
+  const px = Math.max(innerWidth, innerHeight * 16 / 9) * Math.min(devicePixelRatio || 1, 2);
+  const want = LITE ? 'assets/hero-loop-540.mp4' : px > 1700 ? 'assets/hero-loop.mp4' : 'assets/hero-loop-720.mp4';
+  if (!loopVid.src.endsWith(want)) loopVid.src = want;
+}
 const SCREEN = {x: 701, y: 241, w: 519, h: 404}; // glass outline + rim, in 1920x1080 video pixels
 const PHBTN = {x: 744, y: 677.5, w: 39, h: 39.5}, PWBTN = {x: 1146, y: 677, w: 38, h: 40.5}, LED = {x: 1135.5, y: 696};   // measured on the video itself (the poster sits 3px left)   // the bezel's lower-left button and power light, same pixels
 const heroBox = document.querySelector('.home-header');
@@ -1288,7 +1322,7 @@ zoomVid.addEventListener('loadeddata', () => { twEl.classList.add('ready'); last
 // start the 5 MB clip once the hero loop is playing (or after 1.5 s), so the hero itself loads first
 loopVid.addEventListener('playing', () => setTimeout(loadDive, 300), {once: true});
 setTimeout(loadDive, 1500);
-let vidDur = 6.04, vT = 0, lastSeek = -1, aboutShown = false, loopBlocked = false;
+let vidDur = 6.04, vT = 0, lastSeek = -1, aboutShown = false, loopBlocked = false, liteStill = false;   // liteStill: lite mode holds the hero video as a still after a few seconds
 addEventListener('pointerdown', () => { loopBlocked = false; }, {passive: true});
 zoomVid.addEventListener('loadedmetadata', () => { if (isFinite(zoomVid.duration)) vidDur = zoomVid.duration; });
 const clamp01b = x => Math.min(1, Math.max(0, x));
@@ -1338,7 +1372,7 @@ function diveFrame() {
     dtBig.textContent = pct < 100 ? 'Entering the machine' : 'Welcome in';
   }
   if (p > 0.06) { if (!loopVid.paused) loopVid.pause(); }
-  else if (loopVid.paused && !loopBlocked && hh.style.visibility !== 'hidden') loopVid.play().catch(() => { loopBlocked = true; });
+  else if (loopVid.paused && !loopBlocked && !liteStill && hh.style.visibility !== 'hidden') loopVid.play().catch(() => { loopBlocked = true; });
   gsap.set(hh, {autoAlpha: 1 - out});
   if (out > 0.5 && !aboutShown) {
     aboutShown = true;
@@ -1347,6 +1381,7 @@ function diveFrame() {
   } else if (out < 0.2 && aboutShown) { aboutShown = false; gsap.killTweensOf(aboutChars); gsap.set(aboutChars, {opacity: 0}); }
 }
 gsap.ticker.add(diveFrame);
+gsap.ticker.add(() => { if (!liteStill && isLite() && loopVid.currentTime > 3) { liteStill = true; loopVid.pause(); } });   // lite: hold the hero as a still
 
 /* ---------- nav menu + hover decode ---------- */
 const navEl = $('.nav'), menuItemsChars = () => $$('.menu-items .c');
@@ -1381,7 +1416,10 @@ const placeCfg = () => {   // under the on-screen gear, right edges lined up, ke
 const cfgHint = $('.cfg-hint:not(.ph-hint)'), phHint = $('.ph-hint'), phBtnEl = $('.ph-btn:not(.pw-btn)'), pwBtnEl = $('.pw-btn'), phLedEl = $('.ph-led');
 // "Click me!" sits outside the monitor, tilted, with an arrow at the gear; it flips to the left where there's no room
 let hintW = 0;
+let hintTick = 0, hintScroll = -1;
 const placeHint = () => {
+  if ((++hintTick % 8) && scroll.scroll === hintScroll) return;   // layout reads are costly; refresh every 8th frame or when scrolled
+  hintScroll = scroll.scroll;
   const away = scroll.scroll >= 8;   // the bezel button and light belong to the still monitor, not the dive
   phBtnEl.classList.toggle('off', away); pwBtnEl.classList.toggle('off', away); phLedEl.classList.toggle('off', away);
   const phIdle = !away && heroCopyShown && !(innerWidth < 700 && heroScreen !== 'intro' && heroScreen !== 'photo');   // phones: keep it off the page and slot controls
@@ -1547,6 +1585,156 @@ const PHOS = (() => {
   btn.addEventListener('click', cycle);
   apply();
   return {get pal() { return PAL[key]; }, on(f) { subs.push(f); }};
+})();
+
+/* ---------- mini Manzo: a 1-bit desk hero you steer with W A S D (sprites generated in OpenArt) ---------- */
+(() => {
+  const hb = document.querySelector('.home-header'), cv = $('.dg-cv'), g = cv.getContext('2d'), bub = $('.dg-bubble'), hint = $('.wasd-hint');
+  const TOUCH = matchMedia('(hover: none)').matches;
+  const ORDER = ['idle0', 'idle1', 'walk0', 'walk1', 'walk2', 'walk3', 'climb0', 'climb1', 'climb2', 'jump', 'teeter0', 'teeter1', 'push', 'scratch', 'wave',
+    'fidle0', 'fidle1', 'fwalk0', 'fwalk1', 'fwalk2', 'fwalk3', 'bidle0', 'bidle1', 'bwalk0', 'bwalk1', 'bwalk2', 'bwalk3'];   // f: facing you, b: walking away
+  const CW = 40, CH = 52, AX = 20, AY = 50, F = {}; ORDER.forEach((k, i) => { F[k] = i; });
+  // the desk, in 1920x1080 video pixels: walkable band, things on it (footprint + height), the WASD keys
+  const FRONT = 955, BACK = 805, PX = 1.9;   // PX: video px per sprite pixel at the front of the desk
+  const OBJ = [
+    {x0: 600, x1: 1420, y0: 800, y1: 888, h: 26, climb: true, name: 'keyboard'},
+    {x0: 322, x1: 545, y0: 860, y1: 912, h: 6, name: 'floppy'},
+    {x0: 330, x1: 532, y0: 805, y1: 848, h: 12, name: 'floppies'},
+    {x0: 1455, x1: 1690, y0: 838, y1: 888, h: 9, name: 'pliers'},
+    {x0: 1625, x1: 1785, y0: 805, y1: 826, h: 6, name: 'floppy'},
+    {x0: 1446, x1: 1596, y0: 800, y1: 824, h: 120, name: 'mug', say: ["That mug's way too tall to climb.", 'Nope, coffee mug. Too tall.']},
+  ];
+  const KEYS = {w: [722, 833, 750, 842], a: [705, 843, 732, 852], s: [736, 843, 762, 852], d: [766, 843, 794, 852]};
+  const SAY = {
+    front: ["Whoa! That's the edge. I'll fall if I keep going.", 'Nope. Long way down from here.', "Edge of the desk! I'm not jumping."],
+    side: ["End of the desk! I'll fall if I continue.", 'Whoa, edge! Turning back.'],
+    back: x => x < 340 ? 'The oscilloscope is in the way.' : x > 860 && x < 1450 ? "Can't walk through the monitor." : x >= 1540 && x < 1840 ? "That's the PC. Solid metal." : "That's the back of the desk.",
+    up: ['Up we go!', 'Climbing the keyboard!', 'Parkour!'], top: 'Typing with my feet.',
+    firstMove: ["Whoa, I'm moving! Okay, okay.", 'Finally! My legs were asleep.', "We're walking! Don't let me fall."],
+    nudge: ['Press W A S D. I don\'t walk for free.', 'W A S D. I promise I\'m worth the cardio.', 'Psst. W A S D. I\'ve been standing here since the boot screen.',
+      'Steer me with W A S D. I\'ll try not to fall off.', 'Hit W A S D. Let\'s go climb the keyboard.', 'Use W A S D. The desk is huge and I am small.'],
+    idle: ["Is this desk always this sticky?", 'Manzo built this whole site. I just live on the desk.', "Don't tell Max, but I'm the favourite.",
+      "I could climb that mug. I'm choosing not to.", 'That coffee has been there since 1987.', 'Ten more steps and I hit my daily goal.',
+      'Hire Manzo. He keeps the desk clean. Mostly.', 'These floppies hold 1.44 MB of pure ambition.', 'Do NOT press the power button. Trust me.',
+      'Scroll down, there\'s a whole hall of his work.', 'I asked for a bigger desk. Got a bigger keyboard.', 'Sometimes I stare at the lamp. It stares back.'],
+    onKeys: ['Fixing a typo. With my whole body.', 'Ctrl, Alt, me.', 'Careful, I might type something.'],
+  };
+  // atlas: ink row on top, body row below; tinted copies are rebuilt when the screen colour changes
+  const atlas = new Image(); let ink = null, body = null, ready = false;
+  const tint = (row, col, glow) => { const c = document.createElement('canvas'); c.width = atlas.width; c.height = CH; const x = c.getContext('2d');
+    x.drawImage(atlas, 0, row * CH, atlas.width, CH, 0, 0, atlas.width, CH); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, CH);
+    if (!glow) return c;
+    const o = document.createElement('canvas'); o.width = c.width; o.height = CH; const y = o.getContext('2d');   // soft phosphor glow, baked in once
+    y.shadowColor = glow; y.shadowBlur = 2.5; y.drawImage(c, 0, 0); y.shadowBlur = 0; y.drawImage(c, 0, 0); return o; };
+  const retint = () => { if (!atlas.complete || !atlas.naturalWidth) return; ink = tint(0, PHOS.pal.hi, 'rgba(' + PHOS.pal.rgb + ',.9)'); body = tint(1, '#0d0907'); ready = true; drawn = ''; };
+  atlas.onload = retint; atlas.src = 'assets/desk-hero.png'; PHOS.on(retint);
+
+  const P = {x: 1010, y: 930, z: 0, vz: 0, dir: 1, face: '', st: 'idle', t: 0, lock: 0, climb: null};   // face: '' side, 'f' toward you, 'b' away
+  window.__dg = P;   // handy for debugging in the console
+  const held = new Set(); let nextChat = 0, drawn = '', bubW = 0, hintW = 0, used = false, lastInput = -1e9, auto = null, shown = false, bubT = 0, said = {}, W = 0, H = 0, s = 1, ox = 0, oy = 0, dpr = 1, last = 0;
+  const heightAt = (x, y) => OBJ.reduce((m, o) => (x >= o.x0 && x <= o.x1 && y >= o.y0 && y <= o.y1) ? Math.max(m, o.h) : m, 0);
+  const objAt = (x, y) => OBJ.filter(o => x >= o.x0 && x <= o.x1 && y >= o.y0 && y <= o.y1).sort((a, b) => b.h - a.h)[0];
+  const pick = v => Array.isArray(v) ? v[Math.random() * v.length | 0] : v;
+  function say(key, text, ms = 2300) {
+    const now = performance.now(); if (said[key] && now - said[key] < 3200) return; said[key] = now;
+    bub.textContent = text; bubW = 0; bub.classList.add('show'); clearTimeout(bubT); bubT = setTimeout(() => bub.classList.remove('show'), ms);
+  }
+  let hbW = hb.clientWidth, hbH = hb.clientHeight;
+  new ResizeObserver(() => { hbW = hb.clientWidth; hbH = hb.clientHeight; hintW = 0; }).observe(hb);
+  function geom() {
+    const w = hbW, h = hbH; if (w === W && h === H) return; W = w; H = h;
+    s = Math.max(W / 1920, H / 1080); ox = (W - 1920 * s) / 2; oy = (H - 1080 * s) / 2; dpr = 1;   // 1x is plenty for 1-bit pixel art
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); drawn = '';
+  }
+  const XL = () => Math.max(60, (-ox) / s + 24), XR = () => Math.min(1880, (W - ox) / s - 24);
+  function step(dt, now) {
+    let dx = 0, dy = 0;
+    if (held.has('a')) dx--; if (held.has('d')) dx++; if (held.has('w')) dy--; if (held.has('s')) dy++;
+    if (!dx && !dy && (TOUCH || now - lastInput > 9000) && !REDUCED) {   // nobody steering: he wanders on his own
+      if (!auto || now > auto.until) auto = {x: XL() + Math.random() * (XR() - XL()), y: BACK + 10 + Math.random() * (FRONT - BACK - 15), until: now + 5000 + Math.random() * 4000, rest: now + 1200 + Math.random() * 2500};
+      if (now > auto.rest) { const ax = auto.x - P.x, ay = auto.y - P.y; if (Math.abs(ax) > 8) dx = Math.sign(ax); if (Math.abs(ay) > 5) dy = Math.sign(ay); if (!dx && !dy) auto.until = 0; }
+    } else if (dx || dy) auto = null;
+    if (P.lock > 0) { P.lock -= dt; if (P.st === 'climb') climbStep(dt); if (P.lock <= 0) P.st = 'idle'; return; }
+    if (P.z > heightAt(P.x, P.y) + 0.5 || P.vz) {   // falling or hopping
+      P.vz -= 900 * dt; P.z += P.vz * dt; const floor = heightAt(P.x, P.y);
+      if (P.z <= floor) { P.z = floor; P.vz = 0; }
+    }
+    if (!dx && !dy) { if (P.st !== 'scratch' && P.st !== 'wave') P.st = P.z > heightAt(P.x, P.y) + 0.5 ? 'jump' : 'idle'; return; }
+    if (dx) P.dir = dx;
+    P.face = dx ? '' : dy > 0 ? 'f' : 'b';   // straight up or down the desk: show his front or his back
+    const nx = P.x + dx * 150 * dt, ny = P.y + dy * 75 * dt;
+    if (ny > FRONT) return blocked('teeter', 'front', pick(SAY.front));
+    if (ny < BACK) return blocked('push', 'back' + (P.x / 300 | 0), SAY.back(P.x));
+    if (nx < XL() || nx > XR()) { P.dir = nx < XL() ? -1 : 1; return blocked('teeter', 'side', pick(SAY.side)); }
+    const th = heightAt(nx, ny), rise = th - P.z;
+    if (rise <= 1.5) { P.x = nx; P.y = ny; }   // level or stepping down (he falls the rest)
+    else if (rise <= 13) { P.x = nx; P.y = ny; P.vz = 160; P.z += 2; }   // little hop up
+    else { const o = objAt(nx, ny);
+      if (o && o.climb && rise <= 40) { P.face = ''; P.st = 'climb'; P.lock = 0.85; P.climb = {x0: P.x, y0: P.y, z0: P.z, x1: nx + dx * 10, y1: ny + dy * 6, z1: th, t: 0}; if (o.name === 'keyboard') say('up', pick(SAY.up), 1500); if (o.name === 'keyboard') setTimeout(() => { if (P.z >= 25) say('top', SAY.top, 1800); }, 2600); return; }
+      return blocked('push', o ? o.name : 'tall', o && o.say ? pick(o.say) : "Too tall to climb.");
+    }
+    P.st = P.z > heightAt(P.x, P.y) + 0.5 ? 'jump' : 'walk';
+  }
+  function climbStep(dt) {
+    const c = P.climb; c.t += dt; const k = Math.min(1, c.t / 0.85), lift = Math.min(1, Math.max(0, (k - 0.2) / 0.6));
+    P.x = c.x0 + (c.x1 - c.x0) * Math.min(1, k * 1.4); P.y = c.y0 + (c.y1 - c.y0) * k; P.z = c.z0 + (c.z1 - c.z0) * lift;
+  }
+  function blocked(pose, key, text) {
+    if (pose === 'push' && key.startsWith('back')) { P.st = 'idle'; P.face = 'b'; P.lock = 0.45; say(key, text); if (auto) auto.until = 0; return; }   // nose to the monitor
+    P.face = ''; P.st = pose; P.lock = pose === 'teeter' ? 0.7 : 0.45; say(key, text);
+    if (auto) auto.until = 0;   // the wanderer picks somewhere else
+  }
+  function frame(now) {
+    if (P.st === 'walk') return P.face + 'walk' + (Math.floor(now / (P.face ? 130 : 95)) % 4);
+    if (P.st === 'idle') return P.face + 'idle' + (Math.floor(now / 650) % 2);
+    if (P.st === 'teeter') return 'teeter' + (Math.floor(now / 160) % 2);
+    if (P.st === 'climb') { const k = P.climb ? P.climb.t / 0.85 : 0; return k < 0.3 ? 'climb0' : k < 0.65 ? 'climb1' : 'climb2'; }
+    return P.st;   // jump, push, scratch, wave
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (isLite() && now - last < 32) return;   // 30 fps is plenty in lite mode
+    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    const away = scroll.scroll >= 8 || !heroCopyShown;
+    cv.classList.toggle('off', away);
+    hint.classList.toggle('show', !away && !TOUCH && !used && innerWidth >= 700);
+    if (away) { bub.classList.remove('show'); drawn = ''; return; }
+    geom();
+    if (!shown) { shown = true; P.st = 'wave'; P.lock = 1.4; say('hi', TOUCH ? "Hi! I'm mini Manzo." : 'Psst! Press W A S D to move me.', 3200); }
+    step(dt, now);
+    // chatter: nudge about W A S D until someone uses it, then random one-liners
+    if (!nextChat) nextChat = now + 9000;
+    if (now > nextChat && !bub.classList.contains('show') && P.lock <= 0 && P.st !== 'climb') {
+      const nudge = !used && !TOUCH;
+      say('chat', pick(nudge ? SAY.nudge : P.z >= 25 && Math.random() < 0.5 ? SAY.onKeys : SAY.idle), 3200);
+      nextChat = now + (nudge ? 8000 + Math.random() * 5000 : 13000 + Math.random() * 9000);
+    }
+    // idle flavour
+    if (P.st === 'idle' && Math.random() < dt / 14) { P.face = ''; P.st = Math.random() < 0.5 ? 'scratch' : 'wave'; P.lock = 1.1; }
+    if (!ready) return;
+    const depth = 0.82 + 0.18 * (P.y - BACK) / (FRONT - BACK), px = PX * depth * s;
+    const sx = Math.round(ox + P.x * s), sy = Math.round(oy + (P.y - P.z) * s), fi = F[frame(now)], dir = P.face ? 1 : P.dir;
+    const key = fi + ',' + sx + ',' + sy + ',' + dir + ',' + px.toFixed(3) + ',' + (P.z < 1);
+    if (key !== drawn) {   // only repaint when he actually changed
+      drawn = key; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false;
+      g.save(); g.translate(sx, sy); g.scale(dir * px, px);
+      if (P.z < 1) { g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(0, 0.5, 9, 2, 0, 0, 7); g.fill(); }
+      g.drawImage(body, fi * CW, 0, CW, CH, -AX, -AY, CW, CH);
+      g.drawImage(ink, fi * CW, 0, CW, CH, -AX, -AY, CW, CH);
+      g.restore();
+    }
+    // bubble and the WASD tag (widths measured once per text, not every frame)
+    if (bub.classList.contains('show')) { if (!bubW) bubW = bub.offsetWidth; bub.style.transform = 'translate(' + Math.round(Math.min(W - bubW / 2 - 8, Math.max(bubW / 2 + 8, sx))) + 'px,' + Math.round(sy - 46 * px) + 'px) translate(-50%,-100%)'; }
+    if (hint.classList.contains('show')) { if (!hintW) hintW = hint.offsetWidth; const [ax, , , ay] = KEYS.a; hint.style.transform = 'translate(' + Math.round(ox + ax * s + 4 - hintW) + 'px,' + Math.round(oy + ay * s - 4) + 'px)'; }
+  }
+  addEventListener('keydown', e => {
+    const k = e.key.toLowerCase(); if (!KEYS[k] || e.ctrlKey || e.metaKey || e.altKey || scroll.scroll >= 8) return;
+    if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+    held.add(k); if (!used) { used = true; nextChat = performance.now() + 2500; say('yay', pick(SAY.firstMove), 2000); } lastInput = performance.now(); auto = null;
+  });
+  addEventListener('keyup', e => { held.delete(e.key.toLowerCase()); });
+  addEventListener('blur', () => held.clear());
+  requestAnimationFrame(loop);
 })();
 
 /* ---------- About me: three pages, each with a 1-bit LCD scene ---------- */
@@ -2039,7 +2227,7 @@ const canvas = $('#pc-canvas');
 let pcGL = null;
 try { pcGL = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'}); } catch (e) { document.documentElement.classList.add('no-gl'); }
 const renderer = pcGL || {setPixelRatio() {}, setSize() {}, render() {}, capabilities: {getMaxAnisotropy: () => 1}};
-renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 1.5), 2));   // supersample on 1x screens for crisper keys
+renderer.setPixelRatio(LITE ? 1 : Math.min(Math.max(devicePixelRatio, 1.5), 2));   // supersample on 1x screens for crisper keys (not in lite mode)
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
@@ -2565,7 +2753,7 @@ function initOffice(root, opts = {}) {
   const SPEED = 2.3;
   function frame(nowMs) {
     requestAnimationFrame(frame);
-    if (!visible || nowMs - last < 33) return;
+    if (!visible || nowMs - last < (isLite() ? 50 : 33)) return;
     const dt = Math.min(.1, (nowMs - last) / 1000); last = nowMs; const t = nowMs / 1000;
     // update people
     for (const p of people) {
@@ -2751,7 +2939,7 @@ function initOffice(root, opts = {}) {
     renderer.setPixelRatio(1); renderer.outputColorSpace = THREE.SRGBColorSpace;
     // the project images render at full resolution on a second canvas, over the pixelated corridor
     sharp = new THREE.WebGLRenderer({canvas: cv2, antialias: true, alpha: true, powerPreference: 'high-performance'});
-    sharp.setPixelRatio(Math.min(devicePixelRatio, 2)); sharp.outputColorSpace = THREE.SRGBColorSpace; sharp.autoClear = false; sharp.setClearColor(0, 0);
+    sharp.setPixelRatio(LITE ? 1 : Math.min(devicePixelRatio, 2)); sharp.outputColorSpace = THREE.SRGBColorSpace; sharp.autoClear = false; sharp.setClearColor(0, 0);
     depthMat = new THREE.MeshBasicMaterial({colorWrite: false});
     scene = new THREE.Scene(); scene.background = new THREE.Color('#070504'); scene.fog = new THREE.Fog(new THREE.Color('#070504'), 6, 30);
     camera = new THREE.PerspectiveCamera(62, 1, .05, 80);
@@ -2984,7 +3172,7 @@ function initOffice(root, opts = {}) {
     filter = t.dataset.filter;
     if (view === 'hall') { if (!inited) return; build(); const top = trackTop(); if (Math.abs(scroll.scroll - top) > 4 && scroll.scroll > top) scroll.scrollTo(top, {duration: .6, force: true}); st.z = camZ(Math.min(progress(), 0)); st.pose = walkPose(st.z); lastK = -1; }
   }));
-  if (store.get('work-view') !== 'grid' && !document.documentElement.classList.contains('no-gl')) setView('hall', true);   // the 3D hall is the default view (grid when this browser has no WebGL)
+  if (store.get('work-view') !== 'grid' && !document.documentElement.classList.contains('no-gl') && (!LITE || store.get('work-view') === 'hall')) setView('hall', true);   // the 3D hall is the default view (grid when this browser has no WebGL)
 }
 
 /* ---------- TUNES: music player (bottom left) ----------
@@ -3495,7 +3683,7 @@ function initOffice(root, opts = {}) {
       nextEmo -= dt; if (nextEmo < 0) { setEmo(IDLE_EMO[(Math.random() * IDLE_EMO.length) | 0]); nextEmo = 1.4 + Math.random() * 2; }
     }
     updateFace(dt);
-    if (!minimized && !talking && FW > 1) drawFace(fx, FW, FH, false);
+    if (!minimized && !talking && FW > 1 && (!isLite() || time - (window.__mfT || 0) > 0.05)) { window.__mfT = time; drawFace(fx, FW, FH, false); }
     if (minimized && time - lastTask > 0.15) { lastTask = time; drawFace(tx, tc.width, tc.height, true); }
   });
 }
